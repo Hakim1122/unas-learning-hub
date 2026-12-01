@@ -105,3 +105,17 @@
 .example-takeaway{font-size:11px;line-height:1.6;color:#66798a;margin:13px 0 0;padding-top:11px;border-top:1px solid #e5edf3}
 .example-takeaway b{color:#38546b}
 @media(max-width:600px){.clear-example{padding:13px}.example-step-card{padding:10px}.clear-visual{padding:10px}}
+
+/* Panel rumus: rumus, arti simbol, substitusi angka, dan hasil */
+.formula-study{margin:15px 0;padding:14px 15px;background:#fffaf0;border:1px solid #f0dfb8;border-left:4px solid #d6a64b;border-radius:10px}
+.formula-study-title{font-size:12px;font-weight:800;color:#795b20;margin-bottom:8px}
+.formula-equation{padding:11px 12px;background:#fff;border:1px solid #eee2c8;border-radius:8px;color:#26384a;font-size:14px;font-weight:800;line-height:1.8;overflow-wrap:anywhere}
+.formula-study>p{font-size:11px;line-height:1.7;color:#6b604b;margin:9px 0 0}
+.formula-study>p b{color:#55472e}
+.formula-substitution{margin-top:10px;padding:10px 11px;background:#f8f4e9;border-radius:8px}
+.formula-substitution b{font-size:11px;color:#6c562a}
+.formula-substitution p{font-size:12px;line-height:1.8;color:#4f4b40;margin:5px 0 0;overflow-wrap:anywhere}
+.formula-final{margin-top:12px;padding:11px 13px;background:#eef5ff;border:1px solid #dce8f7;border-radius:9px}
+.formula-final b{font-size:11px;color:#315f8a}
+.formula-final p{font-size:12px;line-height:1.7;color:#455d75;margin:5px 0 0}
+@media(max-width:600px){.formula-study{padding:11px}.formula-equation{font-size:12px}.formula-substitution p{font-size:11px}}
