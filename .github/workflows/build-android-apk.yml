@@ -28,23 +28,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Install dependencies
         run: npm install
 
-      - name: Prepare app icon
+      - name: Prepare web assets and app icon
         run: |
+          mkdir -p www resources
+          cp index.html style.css app.js content.js www/
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          mkdir -p resources
           convert -background none assets/icon.svg -resize 1024x1024 resources/icon.png
-
-      - name: Generate Android icons
-        run: npx capacitor-assets generate --android
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Generate Android icons
+        run: npx capacitor-assets generate --android
 
       - name: Sync web app
         run: npx cap sync android
