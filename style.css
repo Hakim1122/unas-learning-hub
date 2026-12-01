@@ -67,3 +67,15 @@
 .legend-shape.rectangle{border-radius:2px;background:#fff8e9;border-color:#e6c47c}
 .legend-arrow{width:34px;text-align:center;font-size:20px;font-weight:800;color:#4387b2}
 @media(max-width:600px){.flowchart-diagram{padding:14px 6px}.flow-node{width:94%}.flow-node.terminator{width:65%}.flow-explain{padding:11px}.pseudocode{font-size:11px}}
+
+/* Penjelasan tambahan khusus contoh Pseudocode dan Flowchart */
+.flow-map{background:#f2f7fc;border:1px solid #dce8f2;border-radius:9px;padding:13px 15px;margin:13px 0}
+.flow-map>b{display:block;font-size:11px;color:#304c63;margin-bottom:8px}
+.flow-map p{font-size:11px;line-height:1.65;color:#526b7e;margin:6px 0}
+.flowchart-example .flow-node{gap:2px}
+.flowchart-example .flow-node b{font-size:10px}
+.flowchart-example .flow-node span{font-size:12px;line-height:1.7}
+.flowchart-example .flow-node small{font-size:10px;line-height:1.5}
+.flowchart-example .flow-arrow{height:34px;font-size:25px}
+.flowchart-example .flow-intro{background:#f5f9fd;border-radius:7px;padding:9px 11px}
+.flowchart-example .pseudocode{font-size:13px;line-height:2.05}
