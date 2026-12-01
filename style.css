@@ -137,3 +137,59 @@
 .formula-equation{line-height:2.2}
 .formula-substitution p{line-height:2.3}
 @media(max-width:600px){.learning-notes{padding:11px}.learning-note{gap:8px}.stack-frac{font-size:.9em}}
+
+
+/* Mobile compact layout: mengurangi ruang kosong di layar HP */
+@media(max-width:760px){
+  .main-area{padding:0 11px 14px}
+  .topbar{height:48px;margin-bottom:13px}
+  .page-heading{margin:5px 0 15px}
+  .page-heading h1{font-size:22px}
+  .page-heading p{font-size:12px;line-height:1.5;margin:5px 0}
+  .welcome-row{padding:16px 15px;min-height:0;border-radius:11px}
+  .welcome-row h1{font-size:23px;line-height:1.2}
+  .welcome-row p{font-size:12px;line-height:1.5;margin-top:7px}
+  .welcome-row .eyebrow{margin-bottom:7px}
+  .welcome-art{width:65px;height:90px;transform:scale(.58);margin:0 -5px 0 0}
+  .stats-grid{gap:7px;margin:12px 0 19px}
+  .stat-card{padding:9px;gap:7px;border-radius:9px}
+  .stat-icon{width:30px;height:30px;border-radius:8px;font-size:14px}
+  .stat-card small,.stat-card span{font-size:9px}
+  .stat-card strong{font-size:17px;margin:1px 0}
+  .section-heading{margin-bottom:10px}
+  .section-heading h2,.panel h3{font-size:15px}
+  .course-grid,.course-grid-large{gap:8px}
+  .course-card{padding:12px;min-height:0;border-radius:9px}
+  .course-top{margin-bottom:8px}
+  .course-icon{width:31px;height:31px;border-radius:8px;font-size:14px}
+  .course-card h3{font-size:12px;min-height:0;margin-bottom:4px;line-height:1.4}
+  .course-card p{font-size:9px}
+  .mini-track{margin-top:9px}
+  .bottom-grid{gap:9px;margin-top:13px}
+  .panel{padding:13px;border-radius:10px}
+  .course-detail-head{padding:15px;margin:9px 0 13px}
+  .course-detail-head h1{font-size:20px;margin:7px 0}
+  .topic-list{gap:7px}
+  .topic-item{padding:10px;border-radius:8px}
+  .topic-item b{font-size:11px}
+  .topic-item small{font-size:9px;margin-top:3px}
+  .topic-item label{gap:7px}
+  .practice-content{margin-top:12px}
+  .question-card{padding:13px;margin:9px 0;border-radius:9px}
+  .question-card>p{font-size:12px;line-height:1.5}
+  .option{padding:8px 9px;margin:6px 0;font-size:11px}
+  .lesson-stack{gap:9px;margin-top:12px}
+  .lesson-card{padding:12px;border-radius:10px}
+  .lesson-card h3{font-size:14px;margin:4px 0 7px}
+  .lesson-card h4{margin:11px 0 6px}
+  .lesson-card p,.lesson-card li{font-size:11px;line-height:1.6}
+  .learning-notes{margin:11px 0;padding:10px}
+  .learning-note{padding:8px 0}
+  .example-steps{gap:8px;margin-top:10px}
+  .example-step-card{padding:9px;gap:8px}
+  .lesson-example{padding:11px;margin-top:11px}
+  .clear-example{padding:10px}
+  .clear-visual{margin-top:10px;padding:9px}
+  .formula-study{margin:10px 0;padding:9px}
+  .footer{padding:18px 0 6px}
+}
