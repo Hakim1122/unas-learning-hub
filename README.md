@@ -29,7 +29,7 @@ Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/bro
 UNAS Learning Hub difokuskan untuk Android.
 
 Cara memasang:
-1. Unduh file ZIP melalui tautan di atas.
+1. Unduh file ZIP melalui tautan di bawah.
 2. Ekstrak ZIP, lalu buka file `app-debug.apk`.
 3. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.
 4. Selesaikan pemasangan dan buka UNAS Learning Hub.
@@ -40,9 +40,9 @@ APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres b
 
 ## Unduhan
 
-| Platform | File | Tautan |
-|---|---|---|
-| Android | UNAS Learning Hub (ZIP APK) | **[DOWNLOAD ZIP](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip)** |
+| File | Tautan |
+|---|---|
+| UNAS Learning Hub (ZIP APK) | **[DOWNLOAD ZIP](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip)** |
 
 *Unduh ZIP, ekstrak, lalu pasang file `app-debug.apk` di perangkat Android.*
 
