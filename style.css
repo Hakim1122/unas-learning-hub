@@ -79,3 +79,29 @@
 .flowchart-example .flow-arrow{height:34px;font-size:25px}
 .flowchart-example .flow-intro{background:#f5f9fd;border-radius:7px;padding:9px 11px}
 .flowchart-example .pseudocode{font-size:13px;line-height:2.05}
+
+/* Format penjelasan contoh yang konsisten untuk seluruh mata kuliah */
+.clear-example{padding:17px}
+.example-section-label{font-size:12px;font-weight:800;color:#334e65;margin:17px 0 10px}
+.example-steps-detailed{display:grid;gap:10px}
+.example-step-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e1eaf1;border-radius:10px;padding:12px}
+.example-step-number{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e7f2fa;color:#286f9c;font-size:12px;font-weight:800}
+.example-step-card b{display:block;color:#263c50;font-size:12px;margin:1px 0 5px}
+.example-step-card p{margin:0;color:#4f6375;font-size:12px;line-height:1.7}
+.example-step-card small{display:block;color:#8795a2;font-size:10px;line-height:1.5;margin-top:5px}
+.example-help{font-size:11px;color:#66798a;line-height:1.6;margin:10px 0 0}
+.clear-visual{margin-top:16px;padding:14px;background:#f5f9fc;border:1px solid #e2ebf2;border-radius:10px}
+.clear-visual>b{font-size:12px;color:#304b61}
+.visual-instruction{font-size:11px;color:#66798a;line-height:1.6;margin:6px 0 12px}
+.clear-flow-start,.clear-flow-end{max-width:440px;margin:0 auto;text-align:center;border-radius:9px;padding:10px 12px;font-size:11px;font-weight:800}
+.clear-flow-start{background:#e8f4ec;border:1px solid #cce6d4;color:#326c48}
+.clear-flow-end{background:#e8f1fb;border:1px solid #cddff1;color:#315f8a}
+.clear-flow-card{max-width:440px;margin:0 auto;background:#fff;border:1px solid #dce7ef;border-radius:9px;padding:11px 13px}
+.clear-flow-card>span{display:block;font-size:9px;letter-spacing:1px;font-weight:800;color:#4384aa;margin-bottom:5px}
+.clear-flow-card p{font-size:11px;line-height:1.65;color:#435a6d;margin:0}
+.clear-flow-arrow{display:flex;flex-direction:column;align-items:center;gap:0;height:36px;justify-content:center;color:#4a91b8}
+.clear-flow-arrow span{font-size:18px;font-weight:800;line-height:1}
+.clear-flow-arrow small{font-size:9px;color:#8595a3}
+.example-takeaway{font-size:11px;line-height:1.6;color:#66798a;margin:13px 0 0;padding-top:11px;border-top:1px solid #e5edf3}
+.example-takeaway b{color:#38546b}
+@media(max-width:600px){.clear-example{padding:13px}.example-step-card{padding:10px}.clear-visual{padding:10px}}
