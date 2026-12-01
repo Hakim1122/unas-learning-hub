@@ -29,3 +29,30 @@ function renderPractice(){const id=document.querySelector("#practiceCourse").val
 function startExam(){const id=document.querySelector("#examCourse").value,qs=samples[id]||[],el=document.querySelector("#examContent");if(!qs.length){el.innerHTML="<p class='muted'>Paket soal untuk mata kuliah ini belum tersedia.</p>";return}let left=600;el.innerHTML=`<div class="question-card"><b id="timer">10:00</b>${qs.map((q,i)=>`<p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="exam${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}`).join("")}<button class="primary-button" id="submitExam">Kumpulkan jawaban</button></div>`;const tick=setInterval(()=>{left--;const t=document.querySelector("#timer");if(!t){clearInterval(tick);return}t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(tick);submit()}},1000);function submit(){clearInterval(tick);let correct=0;qs.forEach((q,i)=>{const a=document.querySelector(`input[name="exam${i}"]:checked`);if(a&&Number(a.value)===q.a)correct++});const score=Math.round(correct/qs.length*100);state.scores.push(score);state.attempts+=qs.length;save();el.innerHTML=`<div class="feedback ${score>=60?"good":"bad"}"><b>Nilai simulasi: ${score}/100</b><br>${correct} dari ${qs.length} jawaban benar.</div>`;};document.querySelector("#submitExam").addEventListener("click",submit)}
 document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));document.querySelector("#menuToggle").addEventListener("click",()=>document.querySelector("#sidebar").classList.toggle("open"));
 const opts=courses.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");document.querySelector("#practiceCourse").innerHTML=opts;document.querySelector("#examCourse").innerHTML=opts;document.querySelector("#practiceCourse").addEventListener("change",renderPractice);document.querySelector("#startExam").addEventListener("click",startExam);renderCourses();renderStats();renderPractice();
+
+// AI Tutor: berkomunikasi dengan backend; API key hanya berada di server.
+const chatHistory=[];
+const chatForm=document.querySelector("#chatForm");
+const chatInput=document.querySelector("#chatInput");
+const chatMessages=document.querySelector("#chatMessages");
+function addChatBubble(text,kind){const bubble=document.createElement("div");bubble.className="chat-bubble "+kind;bubble.textContent=text;chatMessages.appendChild(bubble);chatMessages.scrollTop=chatMessages.scrollHeight;return bubble}
+chatForm.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const message=chatInput.value.trim();
+ if(!message)return;
+ chatInput.value="";
+ addChatBubble(message,"user");
+ chatHistory.push({role:"user",content:message});
+ const pending=addChatBubble("Sedang menyiapkan penjelasan...","assistant");
+ const sendButton=chatForm.querySelector("button");
+ sendButton.disabled=true;
+ try{
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:chatHistory.slice(-12)})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||"Layanan AI belum siap. Periksa konfigurasi server.");
+  pending.textContent=data.reply;
+  chatHistory.push({role:"assistant",content:data.reply});
+ }catch(error){
+  pending.textContent="Belum dapat terhubung: "+error.message+" Pastikan backend sudah dijalankan dan OPENAI_API_KEY sudah diatur.";
+ }finally{sendButton.disabled=false;chatInput.focus()}
+});
