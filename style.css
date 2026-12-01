@@ -39,3 +39,31 @@
 .visual-flow span{background:#fff;border:1px solid #dce8f1;border-radius:7px;padding:7px 9px;color:#40576b;font-size:10px;font-weight:700}
 .visual-flow i{font-style:normal;color:#4a9ac6;font-size:13px;font-weight:800}
 @media(max-width:600px){.example-steps{gap:11px}.visual-flow{gap:5px}.visual-flow span{font-size:9px;padding:6px 7px}}
+
+/* Penjelasan khusus pseudocode dan flowchart */
+.flowchart-example h4{font:700 13px Manrope;color:#26384b;margin:20px 0 9px}
+.flow-intro{font-size:12px;line-height:1.7;color:#5c7082;margin:8px 0 12px}
+.pseudocode{background:#172337;color:#e8f0fb;border-radius:9px;padding:15px 18px;overflow-x:auto;line-height:1.9;font-size:12px;margin:10px 0}
+.pseudocode code{font-family:Consolas,monospace;white-space:pre}
+.flow-explain{background:#fff;border:1px solid #e2eaf1;border-radius:9px;padding:13px 15px;margin-top:12px}
+.flow-explain>b{font-size:11px;color:#33485c}
+.flow-explain p{font-size:11px;line-height:1.65;color:#5c7082;margin:8px 0 0}
+.flowchart-diagram{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid #e2eaf1;border-radius:10px;padding:18px 10px;margin:12px 0}
+.flow-node{width:min(100%,300px);min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:9px 12px;color:#29445b;background:#f1f7fc;border:2px solid #8eb8d4}
+.flow-node b{font-size:10px;letter-spacing:.5px}
+.flow-node span{font:12px/1.6 Consolas,monospace;margin-top:4px}
+.flow-node small{font-size:10px;color:#62798c;margin-top:3px}
+.flow-node.terminator{width:180px;min-height:45px;border-radius:50px;background:#eaf7ef;border-color:#8bc5a2;color:#286c49}
+.flow-node.input-node{transform:skew(-10deg);background:#edf6ff;border-color:#8db8e1}
+.flow-node.input-node>*{transform:skew(10deg)}
+.flow-node.process-node{border-radius:3px;background:#fff8e9;border-color:#e6c47c}
+.flow-arrow{height:30px;display:grid;place-items:center;color:#4387b2;font-size:23px;font-weight:800;line-height:1}
+.flow-legend{background:#f5f8fb;border-radius:9px;padding:13px 15px;margin-top:13px}
+.flow-legend>b{display:block;font-size:11px;color:#354b5e;margin-bottom:10px}
+.legend-row{display:flex;align-items:center;gap:11px;margin:8px 0;font-size:11px;line-height:1.5;color:#5c7082}
+.legend-shape{display:inline-block;flex:0 0 34px;width:34px;height:20px;border:2px solid #83aeca;background:#fff}
+.legend-shape.oval{border-radius:50px;background:#eaf7ef;border-color:#8bc5a2}
+.legend-shape.parallelogram{transform:skew(-18deg);background:#edf6ff;border-color:#8db8e1}
+.legend-shape.rectangle{border-radius:2px;background:#fff8e9;border-color:#e6c47c}
+.legend-arrow{width:34px;text-align:center;font-size:20px;font-weight:800;color:#4387b2}
+@media(max-width:600px){.flowchart-diagram{padding:14px 6px}.flow-node{width:94%}.flow-node.terminator{width:65%}.flow-explain{padding:11px}.pseudocode{font-size:11px}}
