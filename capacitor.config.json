@@ -1,0 +1,9 @@
+{
+  "appId": "com.hakim.unaslearninghub",
+  "appName": "UNAS Learning Hub",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#101827"
+  }
+}
