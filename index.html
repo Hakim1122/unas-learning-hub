@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="UNAS Learning Hub — ruang belajar dan simulasi ujian Semester 1.">
+  <title>UNAS Learning Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="UNAS Learning Hub">
+        <span class="brand-mark">U</span><span><b>UNAS</b><small>LEARNING HUB</small></span>
+      </a>
+      <div class="side-label">MENU UTAMA</div>
+      <nav class="side-nav">
+        <button class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-link" data-page="courses"><span>▤</span> Mata Kuliah</button>
+        <button class="nav-link" data-page="practice"><span>✎</span> Latihan Soal</button>
+        <button class="nav-link" data-page="exam"><span>◷</span> Simulasi Ujian</button>
+        <button class="nav-link" data-page="progress"><span>▥</span> Progres Belajar</button>
+        <button class="nav-link" data-page="tutor"><span>✦</span> AI Tutor</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-label">SEMESTER</div>
+        <div class="semester-pill">Semester 1 · 2026</div>
+        <p class="sidebar-note">Belajar bertahap. Pahami konsep. Siap menghadapi ujian.</p>
+        <div class="profile"><div class="avatar">L</div><div><b>Mahasiswa</b><small>UNAS · Semester 1</small></div></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuToggle" aria-label="Buka menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="pageCrumb">Dashboard</b></div>
+        <div class="top-actions"><span class="status-dot"></span><span>Progress tersimpan di perangkat ini</span></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row">
+          <div><div class="eyebrow">SELAMAT DATANG DI RUANG BELAJAR</div><h1>Belajar lebih terarah,<br><em>ujian lebih siap.</em></h1><p class="muted">Satu tempat untuk mempelajari materi, berlatih, dan mengukur kesiapan ujian Semester 1.</p></div>
+          <div class="welcome-art"><div class="art-orbit"></div><div class="art-book">▤</div><span class="art-spark">✦</span></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon purple">▤</div><div><small>Mata kuliah</small><strong>07</strong><span>Semester 1</span></div></article>
+          <article class="stat-card"><div class="stat-icon blue">✓</div><div><small>Materi dipelajari</small><strong id="learnedCount">0</strong><span>Topik ditandai selesai</span></div></article>
+          <article class="stat-card"><div class="stat-icon green">◷</div><div><small>Latihan dikerjakan</small><strong id="practiceCount">0</strong><span>Jawaban tersimpan</span></div></article>
+          <article class="stat-card"><div class="stat-icon orange">★</div><div><small>Rata-rata nilai</small><strong id="averageScore">—</strong><span>Dari simulasi ujian</span></div></article>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">MULAI DARI SINI</div><h2>Mata kuliah Semester 1</h2></div><button class="text-button" data-goto="courses">Lihat semua <span>→</span></button></div>
+        <div class="course-grid" id="dashboardCourses"></div>
+        <div class="bottom-grid">
+          <article class="panel next-panel"><div class="panel-heading"><div><div class="eyebrow">SARAN BELAJAR</div><h3>Belajar sedikit demi sedikit</h3></div><span class="panel-symbol">✦</span></div><p class="muted">Pilih satu mata kuliah, pelajari ringkasan, lihat contoh, lalu kerjakan latihan tanpa melihat jawaban terlebih dahulu.</p><button class="primary-button" data-goto="courses">Mulai belajar <span>→</span></button></article>
+          <article class="panel progress-panel"><div class="panel-heading"><div><div class="eyebrow">TARGET BELAJAR</div><h3>Progres keseluruhan</h3></div><b id="overallPercent">0%</b></div><div class="progress-track"><div id="overallBar"></div></div><p class="muted" id="overallText">Belum ada topik yang ditandai selesai.</p></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-courses">
+        <div class="page-heading"><div class="eyebrow">KURIKULUM SEMESTER 1</div><h1>Semua mata kuliah</h1><p class="muted">Pilih mata kuliah untuk membuka ruang belajar dan daftar topiknya.</p></div>
+        <div class="course-grid course-grid-large" id="allCourses"></div>
+      </section>
+
+      <section class="page" id="page-course-detail">
+        <button class="back-button" data-goto="courses">← Kembali ke mata kuliah</button>
+        <div id="courseDetail"></div>
+      </section>
+
+      <section class="page" id="page-practice">
+        <div class="page-heading"><div class="eyebrow">UJI PEMAHAMAN</div><h1>Latihan soal</h1><p class="muted">Pilih mata kuliah untuk mengerjakan latihan. Jawaban dan hasil akan tersimpan di perangkat ini.</p></div>
+        <div class="panel practice-box"><label for="practiceCourse">Pilih mata kuliah</label><select id="practiceCourse"></select><div id="practiceContent" class="practice-content"></div></div>
+      </section>
+
+      <section class="page" id="page-exam">
+        <div class="page-heading"><div class="eyebrow">PERSIAPAN UJIAN</div><h1>Simulasi ujian</h1><p class="muted">Kerjakan soal dengan batas waktu dan lihat nilai setelah dikumpulkan.</p></div>
+        <div class="panel exam-box"><div class="exam-icon">◷</div><h2>Siap menguji pemahamanmu?</h2><p class="muted">Simulasi awal menggunakan soal contoh. Paket soal resmi dapat ditambahkan setelah materi perkuliahan diperiksa.</p><label for="examCourse">Pilih mata kuliah</label><select id="examCourse"></select><button class="primary-button" id="startExam">Mulai simulasi 10 menit →</button><div id="examContent"></div></div>
+      </section>
+
+      <section class="page" id="page-progress">
+        <div class="page-heading"><div class="eyebrow">PANTAU PERKEMBANGAN</div><h1>Progres belajar</h1><p class="muted">Ringkasan materi selesai, latihan, dan hasil simulasi ujianmu.</p></div>
+        <div class="panel" id="progressDetails"></div>
+      </section>
+
+      <section class="page" id="page-tutor">
+        <div class="page-heading"><div class="eyebrow">TEMAN BELAJAR</div><h1>AI Tutor</h1><p class="muted">Asisten belajar untuk menjelaskan konsep, membahas soal, dan membantu persiapan ujian.</p></div>
+        <div class="panel tutor-panel"><div class="tutor-head"><div class="tutor-avatar">✦</div><div><b>UNAS AI Tutor</b><small><span class="status-dot"></span> Tampilan awal · koneksi AI belum diaktifkan</small></div></div><div class="chat-messages" id="chatMessages"><div class="chat-bubble assistant">Halo! Aku siap membantu kamu belajar. Untuk saat ini, fitur percakapan AI masih menunggu konfigurasi backend dan API secara aman. Kamu bisa mulai dengan memilih mata kuliah di menu Mata Kuliah.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Tulis pertanyaan belajar..." disabled><button disabled>Kirim ↑</button></form><p class="security-note">Kunci API tidak boleh dimasukkan ke file frontend atau repository publik. Integrasi AI akan memakai backend dan secret environment.</p></div>
+      </section>
+      <footer class="footer">UNAS Learning Hub <span>·</span> Versi awal · Data progres disimpan secara lokal</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
