@@ -18,9 +18,6 @@ Setiap mata kuliah menampilkan catatan sumber. Materi Kalkulus merujuk pada pres
 
 Arsip ZIP perkuliahan telah terdeteksi di Library, tetapi belum tersedia jalur untuk mengekstrak file ZIP tersebut secara langsung ke lingkungan kerja. Karena itu, isi tiap dokumen dosen harus tetap diverifikasi sebelum modul diberi label sebagai materi resmi.
 
-## AI Tutor
-AI Tutor sengaja belum diaktifkan sesuai keputusan pengguna. File backend yang ada hanya kerangka integrasi dan tidak diperlukan untuk menjalankan modul belajar offline. API key tidak boleh ditaruh di frontend atau repository.
-
 ## Penyimpanan
 Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/browser dapat menghapus progres. Sinkronisasi akun lintas perangkat belum tersedia.
 
@@ -38,6 +35,9 @@ Jika tautan rilis belum tersedia, buka tab **Actions**, pilih workflow **Build A
 
 APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres belajar tetap tersimpan secara lokal di perangkat.
 
+## Pengembangan Selanjutnya
+Fitur AI Tutor direncanakan untuk pengembangan berikutnya dan saat ini belum diaktifkan. Integrasi backend dan pengamanan API key akan disiapkan sebelum fitur tersebut digunakan.
+
 ## Unduhan
 
 <table>
@@ -46,5 +46,3 @@ APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres b
     <td><a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip">download</a></td>
   </tr>
 </table>
-
-AI Tutor tetap belum diaktifkan.
