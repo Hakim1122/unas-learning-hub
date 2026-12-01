@@ -15,7 +15,7 @@ on:
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -61,9 +61,24 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Package APK as ZIP
+        run: |
+          mkdir -p dist
+          zip -j dist/unas-learning-hub-android.zip android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: unas-learning-hub-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist/unas-learning-hub-android.zip
           if-no-files-found: error
+
+      - name: Publish latest Android ZIP
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: UNAS Learning Hub Android (Latest)
+          target_commitish: main
+          files: dist/unas-learning-hub-android.zip
+          overwrite_files: true
+          make_latest: true
