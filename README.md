@@ -1,33 +1,25 @@
 # UNAS Learning Hub
 
-Website belajar dan persiapan ujian Semester 1.
+Website belajar dan simulasi ujian Semester 1.
 
-## Fitur
-- Dashboard dan tujuh mata kuliah.
-- Daftar topik dan progres belajar yang tersimpan di browser.
-- Latihan soal contoh dan pemeriksaan jawaban.
-- Simulasi ujian dengan timer dan nilai otomatis.
-- Halaman AI Tutor yang dapat dihubungkan ke OpenAI Responses API melalui backend Python.
+## Versi 1.1 — modul dan bank soal
+- 7 mata kuliah dengan 36 topik belajar.
+- 180 soal pilihan ganda (5 soal per topik).
+- Ringkasan, pokok pembahasan, dan contoh singkat per topik.
+- Pemeriksaan jawaban dan nilai otomatis.
+- Simulasi 25 menit dari bank soal mata kuliah.
+- Progres materi tersimpan di localStorage browser.
 
-## Menjalankan website statis
-Buka `index.html` di browser atau gunakan Live Server. Fitur dashboard, progres, latihan, dan simulasi dapat berjalan tanpa backend.
+## Menjalankan
+Unduh repository sebagai ZIP, ekstrak, lalu buka `index.html` di browser. Gunakan Live Server bila browser membatasi perilaku file lokal.
 
-## Menjalankan AI Tutor secara lokal
-1. Instal Python 3.10 atau lebih baru.
-2. Buka terminal pada folder repository.
-3. Jalankan `pip install -r requirements.txt`.
-4. Salin `.env.example` menjadi `.env`.
-5. Isi `OPENAI_API_KEY` pada file `.env` dengan API key milikmu.
-6. Jalankan `uvicorn server:app --reload`.
-7. Buka http://127.0.0.1:8000.
+## Status sumber materi
+Setiap mata kuliah menampilkan catatan sumber. Materi Kalkulus merujuk pada presentasi/catatan kuliah yang tersedia. Sistem Digital mengacu pada file Fungsi Canonical untuk topik minterm, maxterm, SOP/POS dan desain rangkaian. Aljabar Linier mengacu pada buku Aljabar Linear yang tersedia. Topik mata kuliah lain saat ini merupakan modul pengantar umum dan belum diklaim sebagai isi lengkap bahan dosen.
 
-**Penting:** API key OpenAI tidak sama dengan langganan ChatGPT dan penggunaan API dapat dikenakan biaya terpisah. Jangan pernah memasukkan API key ke `app.js`, HTML, atau repository GitHub. File `.env` sudah dikecualikan oleh `.gitignore`.
+Arsip ZIP perkuliahan telah terdeteksi di Library, tetapi belum tersedia jalur untuk mengekstrak file ZIP tersebut secara langsung ke lingkungan kerja. Karena itu, isi tiap dokumen dosen harus tetap diverifikasi sebelum modul diberi label sebagai materi resmi.
 
-## Materi kuliah
-Daftar topik saat ini merupakan kerangka awal. Isi dan soal yang benar-benar sesuai bahan dosen harus dimasukkan setelah dokumen dalam arsip Semester 1 diperiksa. Jangan menganggap contoh soal sebagai soal resmi UNAS.
+## AI Tutor
+AI Tutor sengaja belum diaktifkan sesuai keputusan pengguna. File backend yang ada hanya kerangka integrasi dan tidak diperlukan untuk menjalankan modul belajar offline. API key tidak boleh ditaruh di frontend atau repository.
 
-## Rencana berikutnya
-1. Verifikasi isi dokumen perkuliahan dan susun modul belajar.
-2. Tambahkan bank soal per mata kuliah berdasarkan sumber.
-3. Uji AI Tutor dan atur keamanan serta batas penggunaan.
-4. Deploy frontend dan backend agar dapat diakses online.
+## Penyimpanan
+Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/browser dapat menghapus progres. Sinkronisasi akun lintas perangkat belum tersedia.
