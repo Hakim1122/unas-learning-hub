@@ -21,3 +21,21 @@
 .feedback.good{background:#eaf7ef;color:#26714b}
 .feedback.bad{background:#fff1ed;color:#a34e3a}
 @media(max-width:600px){.lesson-card{padding:16px}.lesson-card-top{display:block}.done-toggle{width:max-content;margin:10px 0}.lesson-questions{display:block}.lesson-questions span{display:block;margin-top:4px}}
+
+/* Contoh belajar: langkah bertahap dan diagram visual */
+.lesson-example{background:#f8fbff;border:1px solid #e3edf7;border-left:4px solid #4a9ac6;border-radius:10px;padding:16px 17px;margin-top:16px}
+.example-heading span{display:block;color:#4384aa;font-size:9px;font-weight:800;letter-spacing:1.4px;margin-bottom:7px}
+.example-heading b{display:block;color:#25364a;font-size:13px;line-height:1.6}
+.example-steps{display:grid;gap:9px;margin-top:14px}
+.example-step{display:flex;align-items:flex-start;gap:10px}
+.example-step>span{flex:0 0 22px;height:22px;border-radius:50%;background:#e3f1fa;color:#347da7;display:grid;place-items:center;font-size:10px;font-weight:800}
+.example-step p{margin:1px 0 0;color:#536779;font-size:12px;line-height:1.65}
+.example-result{background:#eaf7ef;border-radius:8px;padding:11px 13px;margin-top:13px}
+.example-result b,.example-visual>b{display:block;color:#286d4c;font-size:11px}
+.example-result p{margin:4px 0 0;color:#426b55;font-size:12px;line-height:1.6}
+.example-visual{margin-top:13px}
+.example-visual>b{color:#637487;margin-bottom:8px}
+.visual-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.visual-flow span{background:#fff;border:1px solid #dce8f1;border-radius:7px;padding:7px 9px;color:#40576b;font-size:10px;font-weight:700}
+.visual-flow i{font-style:normal;color:#4a9ac6;font-size:13px;font-weight:800}
+@media(max-width:600px){.example-steps{gap:11px}.visual-flow{gap:5px}.visual-flow span{font-size:9px;padding:6px 7px}}
