@@ -25,27 +25,19 @@ AI Tutor sengaja belum diaktifkan sesuai keputusan pengguna. File backend yang a
 Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/browser dapat menghapus progres. Sinkronisasi akun lintas perangkat belum tersedia.
 
 ## Aplikasi Android
-Repository memiliki konfigurasi Capacitor untuk membungkus website menjadi aplikasi Android. Ikon aplikasi memakai huruf U putih pada latar biru.
 
-Untuk membuat APK:
-1. Buka tab **Actions** di GitHub.
-2. Pilih workflow **Build Android APK**.
-3. Klik **Run workflow** dan jalankan pada branch `main`.
-4. Setelah workflow selesai dengan status berhasil, buka hasil run tersebut.
-5. Unduh artifact **unas-learning-hub-debug-apk**. Ekstrak ZIP, lalu pasang file `app-debug.apk` di HP Android.
+UNAS Learning Hub difokuskan untuk Android. Unduh ZIP APK versi terbaru melalui tautan berikut:
 
-APK debug ditujukan untuk pemasangan pribadi dan belum ditandatangani sebagai rilis Play Store. Progres belajar tetap tersimpan pada penyimpanan lokal aplikasi.
+**[DOWNLOAD UNAS LEARNING HUB ANDROID (ZIP)](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip)**
 
-## Aplikasi iOS
-Repository juga memiliki workflow **Build iOS Simulator App** yang berjalan pada macOS dan Xcode di GitHub Actions.
+Cara memasang:
+1. Unduh file ZIP melalui tautan di atas.
+2. Ekstrak ZIP, lalu buka file `app-debug.apk`.
+3. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.
+4. Selesaikan pemasangan dan buka UNAS Learning Hub.
 
-Untuk membuat build iOS Simulator:
-1. Buka tab **Actions** di GitHub.
-2. Pilih workflow **Build iOS Simulator App**.
-3. Klik **Run workflow** pada branch `main`.
-4. Tunggu sampai workflow berstatus berhasil.
-5. Unduh artifact **unas-learning-hub-ios-simulator**.
+Jika tautan rilis belum tersedia, buka tab **Actions**, pilih workflow **Build Android APK**, lalu jalankan **Run workflow**. Setelah proses berhasil, unduh ZIP dari bagian **Artifacts** pada hasil build.
 
-**Catatan penting:** hasil workflow ini adalah aplikasi untuk iOS Simulator, bukan IPA yang siap dipasang di iPhone. Untuk menjalankan aplikasi di iPhone diperlukan penandatanganan (signing) melalui Xcode dan Apple ID. Apple ID gratis dapat digunakan untuk pengujian pribadi melalui Xcode di Mac dengan batasan tertentu; distribusi TestFlight/App Store memerlukan keanggotaan Apple Developer berbayar. Tanpa Mac, hasil simulator tidak dapat dipasang langsung ke iPhone.
+APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres belajar tetap tersimpan secara lokal di perangkat.
 
 AI Tutor tetap belum diaktifkan.
