@@ -42,12 +42,9 @@ APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres b
 
 <table>
   <tr>
-    <td align="center">
-      <a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip"><span style="color: orange;">UNAS Learning Hub · ZIP</span></a>
-    </td>
+    <td>UNAS Learning Hub v1.1</td>
+    <td><a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip">download</a></td>
   </tr>
 </table>
-
-*Klik teks oranye untuk mengunduh ZIP, ekstrak, lalu pasang file `app-debug.apk` di perangkat Android.*
 
 AI Tutor tetap belum diaktifkan.
