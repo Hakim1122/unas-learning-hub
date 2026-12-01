@@ -2,25 +2,32 @@
 
 Website belajar dan persiapan ujian Semester 1.
 
-## Fitur versi awal
-- Dashboard dan daftar tujuh mata kuliah.
-- Daftar topik belajar dan penanda topik selesai.
-- Latihan soal contoh dengan pemeriksaan jawaban.
-- Simulasi ujian sederhana dengan timer dan nilai.
-- Ringkasan progres yang disimpan di browser menggunakan `localStorage`.
-- Tampilan responsif untuk desktop dan ponsel.
+## Fitur
+- Dashboard dan tujuh mata kuliah.
+- Daftar topik dan progres belajar yang tersimpan di browser.
+- Latihan soal contoh dan pemeriksaan jawaban.
+- Simulasi ujian dengan timer dan nilai otomatis.
+- Halaman AI Tutor yang dapat dihubungkan ke OpenAI Responses API melalui backend Python.
 
-## Menjalankan
-Buka `index.html` di browser, atau gunakan ekstensi Live Server.
+## Menjalankan website statis
+Buka `index.html` di browser atau gunakan Live Server. Fitur dashboard, progres, latihan, dan simulasi dapat berjalan tanpa backend.
 
-## Catatan penting
-Konten topik saat ini merupakan kerangka awal, bukan klaim bahwa seluruh materi dosen telah diperiksa. Soal yang tersedia adalah soal contoh awal. Materi dan bank soal harus dilengkapi dengan memeriksa arsip kuliah Semester 1 yang diberikan pengguna.
+## Menjalankan AI Tutor secara lokal
+1. Instal Python 3.10 atau lebih baru.
+2. Buka terminal pada folder repository.
+3. Jalankan `pip install -r requirements.txt`.
+4. Salin `.env.example` menjadi `.env`.
+5. Isi `OPENAI_API_KEY` pada file `.env` dengan API key milikmu.
+6. Jalankan `uvicorn server:app --reload`.
+7. Buka http://127.0.0.1:8000.
 
-AI Tutor belum terhubung ke model AI. Integrasi berikutnya membutuhkan backend server dan API key yang disimpan sebagai environment secret. Jangan pernah memasukkan API key ke `app.js`, HTML, atau repository.
+**Penting:** API key OpenAI tidak sama dengan langganan ChatGPT dan penggunaan API dapat dikenakan biaya terpisah. Jangan pernah memasukkan API key ke `app.js`, HTML, atau repository GitHub. File `.env` sudah dikecualikan oleh `.gitignore`.
 
-## Rencana pengembangan
-1. Verifikasi dan susun materi dari file kuliah.
+## Materi kuliah
+Daftar topik saat ini merupakan kerangka awal. Isi dan soal yang benar-benar sesuai bahan dosen harus dimasukkan setelah dokumen dalam arsip Semester 1 diperiksa. Jangan menganggap contoh soal sebagai soal resmi UNAS.
+
+## Rencana berikutnya
+1. Verifikasi isi dokumen perkuliahan dan susun modul belajar.
 2. Tambahkan bank soal per mata kuliah berdasarkan sumber.
-3. Tambahkan backend dan integrasi AI Tutor secara aman.
-4. Tambahkan autentikasi dan penyimpanan progres lintas perangkat.
-5. Deploy ke layanan hosting.
+3. Uji AI Tutor dan atur keamanan serta batas penggunaan.
+4. Deploy frontend dan backend agar dapat diakses online.
