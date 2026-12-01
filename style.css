@@ -119,3 +119,21 @@
 .formula-final b{font-size:11px;color:#315f8a}
 .formula-final p{font-size:12px;line-height:1.7;color:#455d75;margin:5px 0 0}
 @media(max-width:600px){.formula-study{padding:11px}.formula-equation{font-size:12px}.formula-substitution p{font-size:11px}}
+
+/* Penjelasan belajar lebih rinci untuk semua topik */
+.learning-notes{margin:17px 0;padding:15px;background:#f7f9fc;border:1px solid #e4ebf2;border-radius:10px}
+.learning-notes>h4{margin:0 0 6px;color:#304b61;font-size:13px}
+.learning-intro{font-size:11px;line-height:1.7;color:#687b8c;margin:0 0 12px}
+.learning-note{display:flex;gap:10px;padding:11px 0;border-top:1px solid #e6edf3}
+.learning-note>span{flex:0 0 23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#e6f0f8;color:#347ba3;font-size:10px;font-weight:800}
+.learning-note b{font-size:11px;line-height:1.6;color:#30475b}
+.learning-note p{font-size:11px;line-height:1.7;color:#637789;margin:4px 0 0}
+.learning-check{margin-top:10px;padding:11px 12px;border-radius:8px;background:#edf5fb}
+.learning-check b{font-size:11px;color:#315f80}
+.learning-check p{font-size:11px;line-height:1.65;color:#607588;margin:4px 0 0}
+.stack-frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;margin:0 3px;white-space:nowrap;font-size:.95em}
+.stack-frac>span:first-child{display:block;padding:0 4px 3px;border-bottom:1.4px solid currentColor}
+.stack-frac>span:last-child{display:block;padding:3px 4px 0}
+.formula-equation{line-height:2.2}
+.formula-substitution p{line-height:2.3}
+@media(max-width:600px){.learning-notes{padding:11px}.learning-note{gap:8px}.stack-frac{font-size:.9em}}
