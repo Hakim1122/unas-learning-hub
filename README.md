@@ -26,12 +26,12 @@ Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/bro
 UNAS Learning Hub difokuskan untuk Android.
 
 Cara memasang:
-1. Klik tautan ZIP di bawah.
-2. Ekstrak ZIP, lalu buka file `app-debug.apk`.
+1. Klik tautan **download** di bawah untuk mengunduh file APK.
+2. Buka file APK yang sudah diunduh.
 3. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.
 4. Selesaikan pemasangan dan buka UNAS Learning Hub.
 
-Jika tautan rilis belum tersedia, buka tab **Actions**, pilih workflow **Build Android APK**, lalu jalankan **Run workflow**. Setelah proses berhasil, unduh ZIP dari bagian **Artifacts** pada hasil build.
+Jika tautan rilis belum tersedia, buka tab **Actions**, pilih workflow **Build Android APK**, lalu jalankan **Run workflow**. Setelah proses berhasil, unduh file APK dari bagian **Artifacts** pada hasil build.
 
 APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres belajar tetap tersimpan secara lokal di perangkat.
 
@@ -43,6 +43,6 @@ Fitur AI Tutor direncanakan untuk pengembangan berikutnya dan saat ini belum dia
 <table>
   <tr>
     <td>UNAS Learning Hub v1.1</td>
-    <td><a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.zip">download</a></td>
+    <td><a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.apk">download</a></td>
   </tr>
 </table>
