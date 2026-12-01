@@ -43,9 +43,23 @@ function renderExample(t){
   '</section>';
  }
  const g=exampleGuides[t.title];
- if(!g)return '<div class="lesson-example"><b>Contoh sederhana</b><p>'+t.example+'</p></div>';
- const [problem,...rest]=g, result=rest[3], visual=rest[4], steps=rest.slice(0,3);
- return '<section class="lesson-example"><div class="example-heading"><span>CONTOH MUDAH</span><b>'+problem+'</b></div><div class="example-steps">'+steps.map((s,i)=>'<div class="example-step"><span>'+(i+1)+'</span><p>'+s+'</p></div>').join('')+'</div><div class="example-result"><b>Kesimpulan</b><p>'+result+'</p></div><div class="example-visual"><b>Gambaran singkat</b><div class="visual-flow">'+visual.split('→').map((v,i)=>'<span>'+v.trim()+'</span>').join('<i>→</i>')+'</div></div></section>';
+ if(!g)return '<section class="lesson-example"><b>Contoh sederhana</b><p>'+t.example+'</p><p class="example-help">Baca contoh ini pelan-pelan. Perhatikan data yang diketahui, langkah pengerjaan, lalu hasilnya.</p></section>';
+ const problem=g[0], steps=g.slice(1,4), result=g[4];
+ const stepCards=steps.map((step,i)=>'<div class="example-step-card"><div class="example-step-number">'+(i+1)+'</div><div><b>Langkah '+(i+1)+'</b><p>'+step+'</p><small>'+(i===0?'Perhatikan informasi atau tindakan pertama pada contoh.':i===1?'Lanjutkan dengan mengerjakan proses berikutnya berdasarkan langkah sebelumnya.':'Gunakan hasil langkah sebelumnya untuk menyelesaikan contoh.')+'</small></div></div>').join('');
+ const flowCards=steps.map((step,i)=>'<div class="clear-flow-card"><span>'+('LANGKAH '+(i+1))+'</span><p>'+step+'</p></div>').join('<div class="clear-flow-arrow"><span>↓</span><small>lanjut ke langkah berikutnya</small></div>');
+ return '<section class="lesson-example clear-example">'+
+  '<div class="example-heading"><span>CONTOH DENGAN PENJELASAN</span><b>'+problem+'</b></div>'+
+  '<div class="example-section-label">Cara mengerjakan</div>'+
+  '<div class="example-steps-detailed">'+stepCards+'</div>'+
+  '<div class="example-result"><b>Hasil / kesimpulan</b><p>'+result+'</p></div>'+
+  '<div class="example-visual clear-visual"><b>Gambaran proses</b>'+
+   '<p class="visual-instruction">Baca diagram dari atas ke bawah. Setiap kotak berisi satu tindakan. Tanda panah berarti lanjut ke kotak berikutnya, bukan operasi hitung.</p>'+
+   '<div class="clear-flow-start">MULAI — baca masalah di atas</div>'+
+   flowCards+
+   '<div class="clear-flow-end">SELESAI — perhatikan hasil / kesimpulan</div>'+
+  '</div>'+
+  '<p class="example-takeaway"><b>Tips memahami:</b> tutup bagian kesimpulan, coba ikuti ketiga langkahnya sendiri, lalu buka kembali untuk memeriksa hasil.</p>'+
+ '</section>';
 }
 function openCourse(id){
  const c=courses.find(x=>x.id===id),m=window.UNAS_CONTENT.courses.find(x=>x.id===id);
