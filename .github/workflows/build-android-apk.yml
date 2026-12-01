@@ -61,24 +61,24 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Package APK as ZIP
+      - name: Prepare APK for download
         run: |
           mkdir -p dist
-          zip -j dist/unas-learning-hub-android.zip android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/unas-learning-hub-android.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: unas-learning-hub-debug-apk
-          path: dist/unas-learning-hub-android.zip
+          name: unas-learning-hub-android-apk
+          path: dist/unas-learning-hub-android.apk
           if-no-files-found: error
 
-      - name: Publish latest Android ZIP
+      - name: Publish latest Android APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: UNAS Learning Hub Android (Latest)
           target_commitish: main
-          files: dist/unas-learning-hub-android.zip
+          files: dist/unas-learning-hub-android.apk
           overwrite_files: true
           make_latest: true
