@@ -1,0 +1,71 @@
+name: Build iOS Simulator App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'style.css'
+      - 'app.js'
+      - 'content.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'assets/**'
+      - '.github/workflows/build-ios.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare web assets and app icon
+        run: |
+          mkdir -p www resources
+          cp index.html style.css app.js content.js www/
+          brew install imagemagick
+          magick -background none assets/icon.svg -resize 1024x1024 resources/icon.png
+
+      - name: Add iOS platform
+        run: npx cap add ios
+
+      - name: Generate iOS icons
+        run: npx capacitor-assets generate --ios
+
+      - name: Sync web app
+        run: npx cap sync ios
+
+      - name: Build iOS Simulator app
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package simulator app
+        run: |
+          cd ios/build/Build/Products/Debug-iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent App.app "$GITHUB_WORKSPACE/unas-learning-hub-ios-simulator.zip"
+
+      - name: Upload iOS Simulator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: unas-learning-hub-ios-simulator
+          path: unas-learning-hub-ios-simulator.zip
+          if-no-files-found: error
