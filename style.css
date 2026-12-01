@@ -268,3 +268,23 @@ button,input,select,textarea{max-width:100%;font:inherit}
   .welcome-art{transform:scale(.5)}
   .sidebar{max-height:100dvh;overflow-y:auto}
 }
+
+
+/* Hindari header tertutup status bar Android (safe area atas) */
+@media(max-width:760px){
+  .app-shell{
+    padding-top:max(env(safe-area-inset-top, 0px), 26px);
+  }
+  .topbar{
+    position:relative;
+    z-index:2;
+  }
+  .mobile-menu{
+    position:relative;
+    z-index:3;
+    flex:0 0 auto;
+    min-width:36px;
+    min-height:34px;
+    touch-action:manipulation;
+  }
+}
