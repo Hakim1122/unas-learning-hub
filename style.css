@@ -200,3 +200,71 @@
   .topbar{height:42px;margin-bottom:10px}
   .mobile-menu{padding:5px 8px}
 }
+
+
+/* Responsive fluid layout untuk HP kecil, HP besar, tablet, dan desktop */
+html{width:100%;min-width:0;overflow-x:hidden}
+body{width:100%;min-width:0;overflow-x:hidden}
+.app-shell,.main-area,.page{min-width:0;max-width:100%}
+.main-area{width:calc(100% - 248px)}
+img,svg,video,canvas{max-width:100%;height:auto}
+button,input,select,textarea{max-width:100%;font:inherit}
+.course-grid,.course-grid-large,.stats-grid,.bottom-grid{min-width:0}
+.course-card,.stat-card,.panel,.lesson-card,.question-card,.topic-item{min-width:0;overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:1100px){
+  .sidebar{width:218px;padding:22px 14px}
+  .main-area{margin-left:218px;width:calc(100% - 218px);padding-left:clamp(14px,2.5vw,26px);padding-right:clamp(14px,2.5vw,26px)}
+  .course-grid,.course-grid-large{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .welcome-row{padding:clamp(18px,3vw,30px)}
+  .welcome-row h1{font-size:clamp(25px,3vw,32px)}
+}
+@media(max-width:760px){
+  .main-area{width:100%;margin-left:0;padding-left:clamp(9px,3vw,16px);padding-right:clamp(9px,3vw,16px)}
+  .topbar{width:100%;min-width:0;gap:7px}
+  .breadcrumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .top-actions{flex:0 0 auto}
+  .welcome-row{gap:8px}
+  .welcome-row>div:first-child{min-width:0;flex:1}
+  .welcome-row h1{font-size:clamp(20px,5.8vw,27px);overflow-wrap:anywhere}
+  .welcome-row p{font-size:clamp(11px,3vw,13px)}
+  .welcome-art{flex:0 0 clamp(48px,17vw,85px);max-width:85px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-card{min-width:0}
+  .stat-card>div:last-child{min-width:0}
+  .stat-card small,.stat-card span{overflow-wrap:anywhere}
+  .course-grid,.course-grid-large{grid-template-columns:minmax(0,1fr)}
+  .bottom-grid{grid-template-columns:minmax(0,1fr)}
+  .section-heading{gap:8px;align-items:flex-end}
+  .section-heading h2{font-size:clamp(14px,4vw,18px)}
+  .section-heading .text-button{white-space:nowrap;font-size:11px}
+  .page-heading h1{font-size:clamp(21px,6vw,27px);overflow-wrap:anywhere}
+  .panel,.practice-box,.exam-box{min-width:0}
+  select{width:100%;max-width:100%}
+  .chat-form{min-width:0}
+  .chat-form input{width:0;flex:1}
+}
+@media(max-width:380px){
+  .main-area{padding-left:8px;padding-right:8px}
+  .topbar{height:40px;margin-bottom:9px}
+  .mobile-menu{padding:4px 7px}
+  .breadcrumb{font-size:10px;margin-left:6px}
+  .welcome-row{padding:13px 11px}
+  .welcome-row h1{font-size:20px;letter-spacing:-.5px}
+  .welcome-art{transform:scale(.48);margin-left:-9px;margin-right:-12px}
+  .stats-grid{gap:6px}
+  .stat-card{padding:8px;gap:6px}
+  .stat-icon{width:27px;height:27px;font-size:12px}
+  .stat-card strong{font-size:16px}
+  .course-card{padding:10px}
+  .section-heading h2{font-size:13px}
+  .section-heading .text-button{font-size:10px}
+  .lesson-card,.question-card{padding:10px}
+  .formula-equation{font-size:11px;overflow-wrap:anywhere}
+}
+@media(orientation:landscape) and (max-height:500px) and (max-width:900px){
+  .topbar{height:38px;margin-bottom:8px}
+  .welcome-row{min-height:0}
+  .welcome-art{transform:scale(.5)}
+  .sidebar{max-height:100dvh;overflow-y:auto}
+}
