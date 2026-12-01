@@ -193,3 +193,10 @@
   .formula-study{margin:10px 0;padding:9px}
   .footer{padding:18px 0 6px}
 }
+
+
+/* Header aplikasi mobile dibuat sedikit lebih pendek */
+@media(max-width:760px){
+  .topbar{height:42px;margin-bottom:10px}
+  .mobile-menu{padding:5px 8px}
+}
