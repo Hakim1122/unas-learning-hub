@@ -23,3 +23,16 @@ AI Tutor sengaja belum diaktifkan sesuai keputusan pengguna. File backend yang a
 
 ## Penyimpanan
 Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/browser dapat menghapus progres. Sinkronisasi akun lintas perangkat belum tersedia.
+
+ 
+## APK Android (build otomatis)
+Repository ini sudah memiliki konfigurasi Capacitor untuk membungkus website menjadi aplikasi Android. Ikon aplikasi memakai huruf U putih pada latar biru.
+ 
+Untuk membuat APK:
+1. Buka tab **Actions** di GitHub.
+2. Pilih workflow **Build Android APK**.
+3. Klik **Run workflow** dan jalankan pada branch `main`.
+4. Setelah workflow selesai dengan status berhasil, buka hasil run tersebut.
+5. Unduh artifact **unas-learning-hub-debug-apk**. Ekstrak ZIP, lalu pasang file `app-debug.apk` di HP Android.
+ 
+APK debug ditujukan untuk pemasangan pribadi dan belum ditandatangani sebagai rilis Play Store. Progres belajar tetap tersimpan pada penyimpanan lokal aplikasi. AI Tutor tetap belum diaktifkan.
