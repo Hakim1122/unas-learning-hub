@@ -58,8 +58,8 @@ jobs:
 
       - name: Fetch pinned llama.cpp runtime
         run: |
-          git clone https://github.com/ggml-org/llama.cpp android/llama.cpp
-          git -C android/llama.cpp checkout e0f142d5ddc1461ce721644d92af33db23545105
+          git clone --depth 1 --branch b12005 https://github.com/ggml-org/llama.cpp android/llama.cpp
+          test "$(git -C android/llama.cpp rev-parse HEAD)" = 'e0f142d5ddc1461ce721644d92af33db23545105'
 
       - name: Bundle and verify Qwen3.5 2B model
         run: |
