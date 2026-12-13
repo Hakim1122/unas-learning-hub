@@ -16,6 +16,7 @@ on:
       - 'capacitor.config.json'
       - 'scripts/**'
       - 'assets/**'
+      - 'packages/**'
       - '.github/workflows/build-android-apk.yml'
 
 permissions:
@@ -50,6 +51,25 @@ jobs:
 
       - name: Add Android platform
         run: npx cap add android
+
+      - name: Fetch pinned llama.cpp runtime
+        run: |
+          git clone https://github.com/ggml-org/llama.cpp android/llama.cpp
+          git -C android/llama.cpp checkout e0f142d5ddc1461ce721644d92af33db23545105
+
+      - name: Bundle and verify Qwen3.5 2B model
+        run: |
+          MODEL_DIR=packages/capacitor-local-ai/android/src/main/assets/models
+          LICENSE_DIR=packages/capacitor-local-ai/android/src/main/assets/licenses
+          mkdir -p "$MODEL_DIR" "$LICENSE_DIR"
+          curl -L --fail --retry 3 --retry-delay 5 \\
+            'https://huggingface.co/gguf/Qwen3.5-2B-GGUF/resolve/19bb3a8fe3d2976d563e3c61e69c75e61806f2bc/qwen3.5-2b-Q4_K_M.gguf?download=true' \\
+            -o "$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf"
+          echo '9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d  '"$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf" | sha256sum --check
+          test "$(stat -c%s "$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf")" = '1312164352'
+          curl -L --fail 'https://www.apache.org/licenses/LICENSE-2.0.txt' -o "$LICENSE_DIR/Apache-2.0.txt"
+          cp android/llama.cpp/LICENSE "$LICENSE_DIR/llama.cpp-MIT.txt"
+          printf '%s\\n' 'Qwen3.5-2B GGUF Q4_K_M; source repository gguf/Qwen3.5-2B-GGUF; revision 19bb3a8fe3d2976d563e3c61e69c75e61806f2bc; SHA-256 9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d; upstream model license Apache-2.0.' > "$LICENSE_DIR/Qwen3.5-2B-NOTICE.txt"
 
       - name: Generate Android icons
         run: npx capacitor-assets generate --android
