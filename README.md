@@ -33,7 +33,7 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - PDF extraction is a lightweight text-layer parser, not a full PDF rendering/layout engine; complex fonts, columns, tables, and some compressed/object-stream PDFs may extract incompletely.
 - ZIP64, encrypted ZIPs, unsupported compression methods, and nested archives are not supported.
 - Flashcards and recall prompts are mechanical transformations of extracted text, not pedagogically reviewed AI-generated content.
-- The Qwen model has passed a Linux-host inference smoke test. Android device inference, memory use, installation, and real-world response quality still require physical-device validation.
+- The Qwen model has passed a Linux-host inference smoke test. Android device inference, memory use, installation, and real-world response quality still require physical-device validation. Desktop AI can connect to a locally running llama.cpp server on 127.0.0.1:8080; the desktop model/runtime are not bundled and must be installed locally.
 - The newest APK is a development build, not a stable release. Some import, OCR, retrieval, and AI flows still require end-to-end testing.
 - Data is local to the app/browser installation. There is no account sign-in or cross-device sync yet.
 - A real device test is still required for Android WebView ZIP decompression, direct PDF parsing/OCR, storage quota, schedule persistence, and performance on large archives.
@@ -49,7 +49,7 @@ npm run check
 npm run web:serve
 ```
 
-Then open `http://localhost:4173`. The preparation step copies PDF.js, Tesseract.js, the WebAssembly core, and Indonesian/English OCR data into the desktop `vendor/` folder. It also prepares the same assets under `www/vendor/` for Android. For Android, use the GitHub Actions workflow **Build Android APK**. Pushes to the V2 development branch build an APK artifact; publishing the `android-latest` release remains restricted to `main`.
+Then open `http://localhost:4173`. The preparation step copies PDF.js, Tesseract.js, the WebAssembly core, and Indonesian/English OCR data into the desktop `vendor/` folder. It also prepares the same assets under `www/vendor/` for Android.\n\n### Enable local AI on Windows desktop\n\nThe browser app connects only to a loopback llama.cpp server; it never sends prompts or documents to a cloud service. Install a Windows `llama-server.exe` build from [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases), and download the approved [Qwen3.5 2B Instruct Q4_K_M GGUF model](https://huggingface.co/gguf/Qwen3.5-2B-GGUF/resolve/19bb3a8fe3d2976d563e3c61e69c75e61806f2bc/qwen3.5-2b-Q4_K_M.gguf?download=true). Place the model at `models/Qwen3.5-2B-Q4_K_M.gguf` and `llama-server.exe` at `tools/llama.cpp/llama-server.exe`, then run `powershell -ExecutionPolicy Bypass -File scripts/start-desktop-ai.ps1`. Keep the server window open. The script binds to `127.0.0.1:8080`; the web app checks `/health` and sends inference to `/v1/chat/completions`. Desktop inference requires a local model file and llama.cpp executable; unlike Android APK, these are not bundled.\n\nFor Android, use the GitHub Actions workflow **Build Android APK**. Pushes to the V2 development branch build an APK artifact; publishing the `android-latest` release remains restricted to `main`.
 
 ## Android
 
@@ -66,9 +66,9 @@ Capacitor application ID remains `com.hakim.unaslearninghub` so an updated build
 
 | Pilihan unduhan | Keterangan | Unduh |
 |---|---|---|
-| **APK terbaru** | Model Qwen3.5 2B sudah disertakan · Build pengembangan | [**Download APK terbaru**](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953/artifacts/16662228526) |
+| **APK terbaru** | Model Qwen3.5 2B sudah disertakan · Build pengembangan | [**Download APK terbaru**](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49088751419/artifacts/16665859433) |
 | APK sebelumnya | Rilis Android sebelumnya | [Download APK sebelumnya](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.apk) |
 
 **Catatan APK terbaru:** Ukuran unduhan sekitar 1,32 GB. Unduhan artifact GitHub memerlukan login GitHub dan tersedia sampai **13 Maret 2027**. Ini masih build pengembangan; uji instalasi dan performa pada perangkat Android fisik belum selesai.
 
-Untuk melihat detail proses build, buka [GitHub Actions #109](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953).
+Untuk melihat detail proses build, buka [GitHub Actions #123](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49088751419).
