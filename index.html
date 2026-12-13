@@ -19,9 +19,10 @@
       <nav class="side-nav">
         <button class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</button>
         <button class="nav-link" data-page="materials"><span>▣</span> Materi Saya</button>
-        <button class="nav-link" data-page="courses"><span>▤</span> Mata Kuliah</button>
-        <button class="nav-link" data-page="practice"><span>✎</span> Latihan Soal</button>
-        <button class="nav-link" data-page="exam"><span>◷</span> Simulasi Ujian</button>
+        <button class="nav-link" data-page="courses" hidden><span>▤</span> Mata Kuliah</button>
+        <button class="nav-link" data-page="practice" hidden><span>✎</span> Latihan Soal</button>
+        <button class="nav-link" data-page="exam" hidden><span>◷</span> Simulasi Ujian</button>
+        <button class="nav-link" data-page="schedule"><span>▦</span> Jadwal Kuliah</button>
         <button class="nav-link" data-page="progress"><span>▥</span> Progres Belajar</button>
         <button class="nav-link" data-page="tutor"><span>✦</span> AI Tutor</button>
       </nav>
@@ -51,24 +52,24 @@
           <article class="stat-card"><div class="stat-icon green">◷</div><div><small>Latihan & ujian</small><strong id="practiceCount">0</strong><span>Hasil evaluasi materi</span></div></article>
           <article class="stat-card"><div class="stat-icon orange">★</div><div><small>Nilai terbaik</small><strong id="averageScore">—</strong><span>Latihan materi</span></div></article>
         </div>
-        <div class="section-heading"><div><div class="eyebrow">MULAI DARI SINI</div><h2>Contoh materi bawaan</h2></div><button class="text-button" data-goto="courses">Lihat contoh <span>→</span></button></div>
-        <div class="course-grid" id="dashboardCourses"></div>
+        <div class="section-heading"><div><div class="eyebrow">MULAI DARI SINI</div><h2>Materi yang kamu unggah</h2></div><button class="text-button" data-goto="materials">Kelola materi <span>→</span></button></div>
+        <div class="course-grid" id="dashboardCourses"><div class="materials-empty">Unggah ZIP atau PDF di menu Materi Saya. Mata kuliah dan fitur belajar akan muncul setelah materi berhasil diproses.</div></div>
         <div class="bottom-grid">
-          <article class="panel next-panel"><div class="panel-heading"><div><div class="eyebrow">SARAN BELAJAR</div><h3>Belajar sedikit demi sedikit</h3></div><span class="panel-symbol">✦</span></div><p class="muted">Pilih satu mata kuliah, pelajari ringkasan, lihat contoh, lalu kerjakan latihan tanpa melihat jawaban terlebih dahulu.</p><button class="primary-button" data-goto="courses">Mulai belajar <span>→</span></button></article>
+          <article class="panel next-panel"><div class="panel-heading"><div><div class="eyebrow">SARAN BELAJAR</div><h3>Belajar sedikit demi sedikit</h3></div><span class="panel-symbol">✦</span></div><p class="muted">Unggah materi perkuliahan terlebih dahulu. Sistem akan menyusun ruang belajar dari dokumen yang berhasil dibaca.</p><button class="primary-button" data-goto="materials">Unggah materi <span>→</span></button></article>
           <article class="panel progress-panel"><div class="panel-heading"><div><div class="eyebrow">TARGET BELAJAR</div><h3>Progres keseluruhan</h3></div><b id="overallPercent">0%</b></div><div class="progress-track"><div id="overallBar"></div></div><p class="muted" id="overallText">Belum ada topik yang ditandai selesai.</p></article>
         </div>
       </section>
 
       <section class="page" id="page-materials">
-        <div class="page-heading"><div class="eyebrow">PUSAT DOKUMEN PRIBADI</div><h1>Materi saya</h1><p class="muted">Simpan paket materi belajar dalam workspace pribadi. File tetap berada di perangkat ini.</p></div>
+        <div class="page-heading"><div class="eyebrow">PUSAT DOKUMEN PRIBADI</div><h1>Materi saya</h1><p class="muted">Unggah satu file PDF atau paket ZIP berisi materi perkuliahan. Mata kuliah, latihan, dan simulasi ujian baru dibuka setelah dokumen berhasil diproses.</p></div>
         <div class="materials-layout">
           <div class="panel materials-upload-panel">
-            <div class="upload-symbol">⇧</div><h2>Tambahkan materi belajar</h2><p class="muted">Pilih satu file ZIP berisi PDF, dokumen, presentasi, atau catatan belajar.</p>
-            <label class="zip-dropzone" id="zipDropzone" for="zipFileInput"><span class="zip-icon">ZIP</span><b>Tarik file ZIP ke sini</b><small>atau klik untuk memilih dari perangkat</small><span class="zip-limit">Maksimal 250 MB per file</span></label>
-            <input type="file" id="zipFileInput" accept=".zip,application/zip" hidden>
+            <div class="upload-symbol">⇧</div><h2>Tambahkan materi belajar</h2><p class="muted">Pilih satu file ZIP berisi dokumen atau satu file PDF secara langsung.</p>
+            <label class="zip-dropzone" id="zipDropzone" for="zipFileInput"><span class="zip-icon">PDF / ZIP</span><b>Tarik file ZIP atau PDF ke sini</b><small>atau klik untuk memilih dari perangkat</small><span class="zip-limit">ZIP maksimal 250 MB · PDF maksimal 100 MB</span></label>
+            <input type="file" id="zipFileInput" accept=".zip,.pdf,application/zip,application/pdf" hidden>
             <div class="upload-feedback" id="uploadFeedback" role="status">ZIP diproses sepenuhnya di perangkat ini. PDF, DOCX, PPTX, teks, dan gambar didukung; PDF hasil scan dibaca dengan OCR Indonesia + Inggris yang dibundel.</div>
           </div>
-          <aside class="panel materials-info-panel"><div class="eyebrow">CARA KERJA</div><h3>Materi tetap milikmu</h3><ul><li>Setiap pengguna memiliki ruang dokumen sendiri.</li><li>File ZIP disimpan di perangkat, bukan dikirim ke server.</li><li>Setelah mesin dokumen siap, isi file akan diekstrak, dibaca, dan diindeks.</li><li>AI akan mengutamakan dokumenmu dan mencantumkan sumber jawaban.</li></ul><div class="materials-status"><span></span><div><b>Penyimpanan lokal aktif</b><small>Ekstraksi PDF, dokumen, dan OCR lokal tersedia</small></div></div></aside>
+          <aside class="panel materials-info-panel"><div class="eyebrow">CARA KERJA</div><h3>Materi tetap milikmu</h3><ul><li>Setiap pengguna memiliki ruang dokumen sendiri.</li><li>File ZIP disimpan di perangkat, bukan dikirim ke server.</li><li>Isi ZIP atau PDF akan diekstrak, dibaca, dan diindeks secara lokal.</li><li>AI akan mengutamakan dokumenmu dan mencantumkan sumber jawaban.</li></ul><div class="materials-status"><span></span><div><b>Penyimpanan lokal aktif</b><small>Ekstraksi PDF, dokumen, dan OCR lokal tersedia</small></div></div></aside>
         </div>
         <div class="materials-list-heading"><div><div class="eyebrow">KOLEKSI PRIBADI</div><h2>File tersimpan</h2></div><span id="materialsCount">0 file</span></div>
         <div class="materials-file-list" id="materialsFileList"><div class="materials-empty">Belum ada materi. Tambahkan file ZIP pertamamu.</div></div>
@@ -79,7 +80,7 @@
         <section class="document-study panel" id="documentStudy" hidden></section>
       </section>
       <section class="page" id="page-courses">
-        <div class="page-heading"><div class="eyebrow">KOLEKSI CONTOH</div><h1>Materi bawaan</h1><p class="muted">Contoh materi umum yang tersedia saat instalasi. Materi utamamu dapat ditambahkan melalui menu Materi Saya.</p></div>
+        <div class="page-heading"><div class="eyebrow">MATERI PRIBADI</div><h1>Mata kuliah saya</h1><p class="muted">Mata kuliah dibentuk dari ZIP atau PDF yang berhasil kamu unggah. Nama mata kuliah mengikuti nama arsip, folder, atau file.</p></div>
         <div class="course-grid course-grid-large" id="allCourses"></div>
       </section>
 
@@ -89,15 +90,30 @@
       </section>
 
       <section class="page" id="page-practice">
-        <div class="page-heading"><div class="eyebrow">UJI PEMAHAMAN</div><h1>Latihan soal</h1><p class="muted">Pilih mata kuliah untuk mengerjakan latihan. Jawaban dan hasil akan tersimpan di perangkat ini.</p></div>
+        <div class="page-heading"><div class="eyebrow">UJI PEMAHAMAN</div><h1>Latihan dari materi</h1><p class="muted">Latihan hanya tersedia dari dokumen yang berhasil diproses. Pilih materi untuk mulai menguji ingatanmu.</p></div>
         <div class="panel practice-box"><label for="practiceCourse">Pilih mata kuliah</label><select id="practiceCourse"></select><div id="practiceContent" class="practice-content"></div></div>
       </section>
 
       <section class="page" id="page-exam">
-        <div class="page-heading"><div class="eyebrow">PERSIAPAN UJIAN</div><h1>Simulasi ujian</h1><p class="muted">Kerjakan soal dengan batas waktu dan lihat nilai setelah dikumpulkan.</p></div>
+        <div class="page-heading"><div class="eyebrow">PERSIAPAN UJIAN</div><h1>Simulasi ujian</h1><p class="muted">Simulasi dibuat dari dokumen yang berhasil diproses. Tidak ada soal bawaan yang digunakan.</p></div>
         <div class="panel exam-box"><div class="exam-icon">◷</div><h2>Siap menguji pemahamanmu?</h2><p class="muted">Simulasi awal menggunakan soal contoh. Paket soal resmi dapat ditambahkan setelah materi perkuliahan diperiksa.</p><label for="examCourse">Pilih mata kuliah</label><select id="examCourse"></select><button class="primary-button" id="startExam">Mulai simulasi 25 menit →</button><div id="examContent"></div></div>
       </section>
 
+      <section class="page" id="page-schedule">
+        <div class="page-heading"><div class="eyebrow">ATUR WAKTU PERKULIAHAN</div><h1>Jadwal kuliah</h1><p class="muted">Isi dan kelola jadwal kuliahmu sendiri. Jadwal tersimpan di perangkat ini.</p></div>
+        <div class="schedule-layout">
+          <form class="panel schedule-form" id="scheduleForm">
+            <h2 id="scheduleFormTitle">Tambah jadwal</h2>
+            <label for="scheduleSubject">Mata kuliah</label><input id="scheduleSubject" name="subject" maxlength="100" placeholder="Contoh: Sistem Operasi" required>
+            <div class="schedule-form-grid"><div><label for="scheduleDay">Hari</label><select id="scheduleDay" name="day" required><option value="Senin">Senin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option><option value="Kamis">Kamis</option><option value="Jumat">Jumat</option><option value="Sabtu">Sabtu</option><option value="Minggu">Minggu</option></select></div><div><label for="scheduleRoom">Ruangan</label><input id="scheduleRoom" name="room" maxlength="60" placeholder="Contoh: D.304"></div></div>
+            <div class="schedule-form-grid"><div><label for="scheduleStart">Mulai</label><input id="scheduleStart" name="start" type="time" required></div><div><label for="scheduleEnd">Selesai</label><input id="scheduleEnd" name="end" type="time" required></div></div>
+            <label for="scheduleLecturer">Dosen (opsional)</label><input id="scheduleLecturer" name="lecturer" maxlength="100" placeholder="Nama dosen">
+            <label for="scheduleNotes">Catatan (opsional)</label><textarea id="scheduleNotes" name="notes" rows="2" maxlength="300" placeholder="Catatan tambahan"></textarea>
+            <div class="schedule-form-actions"><button class="primary-button" type="submit" id="scheduleSaveButton">Simpan jadwal</button><button class="study-action" type="button" id="scheduleCancelEdit" hidden>Batal</button></div>
+          </form>
+          <section class="panel schedule-list-panel"><div class="panel-heading"><div><div class="eyebrow">AGENDA MINGGUAN</div><h2>Jadwal tersimpan</h2></div><span id="scheduleCount">0 jadwal</span></div><div id="scheduleList" class="schedule-list"><div class="materials-empty">Belum ada jadwal. Tambahkan jadwal kuliah pertamamu.</div></div></section>
+        </div>
+      </section>
       <section class="page" id="page-progress">
         <div class="page-heading"><div class="eyebrow">PANTAU PERKEMBANGAN</div><h1>Progres belajar</h1><p class="muted">Ringkasan materi selesai, latihan, dan hasil simulasi ujianmu.</p></div>
         <div class="panel" id="progressDetails"></div>
