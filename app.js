@@ -313,6 +313,8 @@ if(document.querySelector("#materialsFileList"))renderMaterialArchives();
 const ZIP_LIMITS={files:1500,total:209715200,file:83886080,ratio:200};
 const ALLOWED_DOC_EXTENSIONS=["pdf","docx","pptx","txt","md","csv","html","htm","json","xml","rtf"];
 function bytesToText(bytes){return new TextDecoder("utf-8",{fatal:false}).decode(bytes);}
+function bytesToLatin1(bytes){return new TextDecoder("latin1").decode(bytes);}
+async function unpackZipEntry(entry){const data=entry.method===0?entry.data:await inflateBytes(entry.data,"deflate-raw");if(data.length!==entry.uncompressed)throw new Error("Ukuran hasil ekstraksi tidak cocok: "+entry.name);return data;}
 function getExt(name){const m=String(name).toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:"";}
 function safeArchivePath(name){const p=String(name).replace(/\\/g,"/");return !(p.startsWith("/")||/^[a-z]:/i.test(p)||p.split("/").some(x=>x===".."||x==="."));}
 async function inflateBytes(bytes,format){if(typeof DecompressionStream==="undefined")throw new Error("Perangkat belum mendukung dekompresi lokal. Perbarui Android System WebView atau browser.");const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));return new Uint8Array(await new Response(stream).arrayBuffer());}
@@ -331,7 +333,7 @@ async function readZipEntries(input,limits=ZIP_LIMITS){
   if(!safeArchivePath(name))throw new Error("ZIP ditolak karena jalur file berbahaya: "+name);
   if(((external>>>16)&0xF000)===0xA000)throw new Error("ZIP berisi symbolic link yang tidak diizinkan.");
   if(name.endsWith("/"))continue;
-  if(flags&1)throw new Error("ZIP terenkripsi tidak didukung.");
+  if(flags&0x41)throw new Error("ZIP terenkripsi tidak didukung.");
   if(method!==0&&method!==8)throw new Error("Metode kompresi ZIP tidak didukung: "+name);
   if(uncompressed>limits.file)throw new Error("File terlalu besar: "+name);
   if(compressed===0&&uncompressed>0)throw new Error("Ukuran kompresi ZIP tidak wajar.");
@@ -346,10 +348,17 @@ async function readZipEntries(input,limits=ZIP_LIMITS){
 }
 function decodePdfLiteral(s){return s.replace(/\\([nrtbf()\\])/g,(_,c)=>({n:"\n",r:"\r",t:"\t",b:"\b",f:"\f"}[c]??c)).replace(/\\([0-7]{1,3})/g,(_,o)=>String.fromCharCode(parseInt(o,8))).replace(/\\\r?\n/g,"");}
 function extractPdfOperators(text){const out=[],re=/\(((?:\\.|[^\\)])*)\)\s*Tj|\[((?:.|\n|\r)*?)\]\s*TJ/g;let m;while((m=re.exec(text))){if(m[1]!==undefined)out.push(decodePdfLiteral(m[1]));else{const r=/\(((?:\\.|[^\\)])*)\)/g;let x;while((x=r.exec(m[2])))out.push(decodePdfLiteral(x[1]));}}return out.join(" ").replace(/\s+/g," ").trim();}
-async function extractPdfText(bytes){const raw=bytesToText(bytes),parts=[],re=/<<(.*?)>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;while((m=re.exec(raw))){let start=m.index+m[0].indexOf("stream")+6;while(raw.charCodeAt(start)===13||raw.charCodeAt(start)===10)start++;let data=bytes.subarray(start,m.index+m[0].lastIndexOf("endstream"));try{if(/\/FlateDecode/.test(m[1]))data=await inflateBytes(data,"deflate");const t=extractPdfOperators(bytesToText(data));if(t)parts.push(t);}catch{}}if(!parts.length){const t=extractPdfOperators(raw);if(t)parts.push(t);}return parts.join("\n\n").trim();}
+async function extractPdfText(bytes){const raw=bytesToLatin1(bytes),parts=[],re=/<<(.*?)>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;while((m=re.exec(raw))){let start=m.index+m[0].indexOf("stream")+6;while(raw.charCodeAt(start)===13||raw.charCodeAt(start)===10)start++;let data=bytes.subarray(start,m.index+m[0].lastIndexOf("endstream"));try{if(/\/FlateDecode/.test(m[1]))data=await inflateBytes(data,"deflate");const t=extractPdfOperators(bytesToText(data));if(t)parts.push(t);}catch{}}if(!parts.length){const t=extractPdfOperators(raw);if(t)parts.push(t);}return parts.join("\n\n").trim();}
 async function extractOfficeXml(bytes,kind){const entries=await readZipEntries(bytes,{files:500,total:104857600,file:41943040,ratio:200}),targets=kind==="docx"?entries.filter(e=>/^word\/(document|header\d*|footer\d*)\.xml$/i.test(e.name)):entries.filter(e=>/^ppt\/slides\/slide\d+\.xml$/i.test(e.name)),results=[];for(const entry of targets){const data=entry.method===0?entry.data:await inflateBytes(entry.data,"deflate-raw"),xml=bytesToText(data),texts=[],re=kind==="docx"?/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g:/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g;let m;while((m=re.exec(xml)))texts.push(m[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'"));if(texts.length)results.push((kind==="pptx"?"Slide "+(entry.name.match(/slide(\d+)/i)||[])[1]+": ":"")+texts.join(" "));}return results.join("\n\n");}
 function cleanExtractedText(text,ext){let s=String(text||"").replace(/\u0000/g,"").replace(/\r\n?/g,"\n");if(ext==="html"||ext==="htm")s=s.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<\/(p|div|li|h[1-6]|tr|section|br)>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");return s.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
-async function extractDocumentText(entry){const ext=getExt(entry.name);let text="";if(ext==="docx"||ext==="pptx")text=await extractOfficeXml(entry.data,ext);else if(ext==="pdf")text=await extractPdfText(entry.data);else if(ext==="rtf")text=bytesToText(entry.data).replace(/\\'[0-9a-f]{2}/gi," ").replace(/\\[a-z]+-?\d* ?/gi," ").replace(/[{}]/g," ");else text=bytesToText(entry.data);return cleanExtractedText(text,ext);}
+async function extractDocumentText(entry){
+ const ext=getExt(entry.name),data=await unpackZipEntry(entry);let text="";
+ if(ext==="docx"||ext==="pptx")text=await extractOfficeXml(data,ext);
+ else if(ext==="pdf")text=await extractPdfText(data);
+ else if(ext==="rtf")text=bytesToText(data).replace(/\\'[0-9a-f]{2}/gi," ").replace(/\\[a-z]+-?\d* ?/gi," ").replace(/[{}]/g," ");
+ else text=bytesToText(data);
+ return cleanExtractedText(text,ext);
+}
 function splitIntoChunks(text,size=1200,overlap=160){const chunks=[];let start=0;while(start<text.length){let end=Math.min(text.length,start+size);if(end<text.length){const cut=text.lastIndexOf(" ",end);if(cut>start+size*.65)end=cut;}const chunk=text.slice(start,end).trim();if(chunk.length>40)chunks.push({text:chunk,start,end});if(end>=text.length)break;start=Math.max(start+1,end-overlap);}return chunks;}
 function guessSection(text,offset){const before=text.slice(0,offset),matches=[...before.matchAll(/(?:^|\n)\s{0,3}(?:#{1,6}\s+|[A-Z0-9][^\n]{2,90}\n)/g)];return matches.length?matches[matches.length-1][0].trim().replace(/^#+\s*/,""):"Bagian dokumen";}
 async function saveExtractedDocument(doc){const db=await openMaterialDatabase();return new Promise((resolve,reject)=>{const tx=db.transaction("documents","readwrite");tx.objectStore("documents").put(doc);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
