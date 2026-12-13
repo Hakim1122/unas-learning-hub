@@ -313,7 +313,7 @@ if(document.querySelector("#materialsFileList"))renderMaterialArchives();
 // Offline document ingestion pipeline. All imported data stays on this device.
 // Parser revision: decompress archive members before document-specific parsing.
 const ZIP_LIMITS={files:1500,total:209715200,file:83886080,ratio:200};
-const ALLOWED_DOC_EXTENSIONS=["pdf","docx","pptx","txt","md","csv","html","htm","json","xml","rtf"];
+const ALLOWED_DOC_EXTENSIONS=["pdf","docx","pptx","txt","md","csv","html","htm","json","xml","rtf","png","jpg","jpeg","webp","bmp"];
 function bytesToText(bytes){return new TextDecoder("utf-8",{fatal:false}).decode(bytes);}
 function bytesToLatin1(bytes){return new TextDecoder("latin1").decode(bytes);}
 const CRC32_TABLE=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;})();
@@ -355,10 +355,57 @@ function extractPdfOperators(text){const out=[],re=/\(((?:\\.|[^\\)])*)\)\s*Tj|\
 async function extractPdfText(bytes){const raw=bytesToLatin1(bytes),parts=[],re=/<<(.*?)>>\s*stream\r?\n([\s\S]*?)\r?\nendstream/g;let m;while((m=re.exec(raw))){let start=m.index+m[0].indexOf("stream")+6;while(raw.charCodeAt(start)===13||raw.charCodeAt(start)===10)start++;let data=bytes.subarray(start,m.index+m[0].lastIndexOf("endstream"));try{if(/\/FlateDecode/.test(m[1]))data=await inflateBytes(data,"deflate");const t=extractPdfOperators(bytesToText(data));if(t)parts.push(t);}catch{}}if(!parts.length){const t=extractPdfOperators(raw);if(t)parts.push(t);}return parts.join("\n\n").trim();}
 async function extractOfficeXml(bytes,kind){const entries=await readZipEntries(bytes,{files:500,total:104857600,file:41943040,ratio:200}),targets=kind==="docx"?entries.filter(e=>/^word\/(document|header\d*|footer\d*)\.xml$/i.test(e.name)):entries.filter(e=>/^ppt\/slides\/slide\d+\.xml$/i.test(e.name)),results=[];for(const entry of targets){const data=await unpackZipEntry(entry),xml=bytesToText(data),texts=[],re=kind==="docx"?/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g:/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g;let m;while((m=re.exec(xml)))texts.push(m[1].replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'"));if(texts.length)results.push((kind==="pptx"?"Slide "+(entry.name.match(/slide(\d+)/i)||[])[1]+": ":"")+texts.join(" "));}return results.join("\n\n");}
 function cleanExtractedText(text,ext){let s=String(text||"").replace(/\u0000/g,"").replace(/\r\n?/g,"\n");if(ext==="html"||ext==="htm")s=s.replace(/<(script|style|noscript)[^>]*>[\s\S]*?<\/\1>/gi," ").replace(/<\/(p|div|li|h[1-6]|tr|section|br)>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">");return s.replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();}
+let ocrWorker=null,ocrWorkerPromise=null;
+async function getOcrWorker(){
+ if(ocrWorker)return ocrWorker;
+ if(ocrWorkerPromise)return ocrWorkerPromise;
+ if(!window.Tesseract||typeof window.Tesseract.createWorker!=="function")throw new Error("Mesin OCR lokal belum tersedia di APK ini.");
+ const base=document.baseURI;
+ const options={
+  workerPath:new URL("./vendor/tesseract/worker.min.js",base).toString(),
+  corePath:new URL("./vendor/tesseract-core/",base).toString(),
+  langPath:new URL("./vendor/tessdata",base).toString(),
+  workerBlobURL:false,gzip:true,cacheMethod:"write",
+  logger:message=>{const feedback=document.querySelector("#uploadFeedback");if(feedback&&message.status==="recognizing text")feedback.textContent="OCR lokal berjalan: "+Math.round((message.progress||0)*100)+"%";},
+  errorHandler:error=>console.warn("OCR worker",error)
+ };
+ ocrWorkerPromise=window.Tesseract.createWorker("ind+eng",1,options).then(worker=>{ocrWorker=worker;return worker;}).catch(error=>{ocrWorkerPromise=null;throw error;});
+ return ocrWorkerPromise;
+}
+async function recognizeImageBlob(blob){
+ const worker=await getOcrWorker(),result=await worker.recognize(blob);
+ return String(result.data.text||"").trim();
+}
+async function extractPdfDocument(bytes){
+ const pdfjs=await window.pdfjsLibPromise;
+ if(!pdfjs)return extractPdfText(bytes);
+ const pdf=await pdfjs.getDocument({data:bytes}).promise;
+ if(pdf.numPages>120)throw new Error("PDF memiliki lebih dari 120 halaman. Pecah dokumen menjadi beberapa file agar pemrosesan tetap ringan.");
+ const pages=[];
+ try{
+  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+   const page=await pdf.getPage(pageNo),content=await page.getTextContent();
+   let text=content.items.map(item=>item.str||"").join(" ").replace(/\s+/g," ").trim();
+   if(text.length<35){
+    const natural=page.getViewport({scale:1}),scale=Math.min(1.65,1800/natural.width),viewport=page.getViewport({scale});
+    const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const context=canvas.getContext("2d",{alpha:false});
+    await page.render({canvasContext:context,viewport}).promise;
+    text=await recognizeImageBlob(canvas);
+    canvas.width=0;canvas.height=0;
+    if(text)text="[OCR] "+text;
+   }
+   if(text)pages.push("Halaman "+pageNo+"\n"+text);
+   page.cleanup();
+  }
+ }finally{await pdf.destroy();}
+ return pages.join("\n\n").trim();
+}
 async function extractDocumentText(entry){
  const ext=getExt(entry.name),data=await unpackZipEntry(entry);let text="";
  if(ext==="docx"||ext==="pptx")text=await extractOfficeXml(data,ext);
- else if(ext==="pdf")text=await extractPdfText(data);
+ else if(ext==="pdf")text=await extractPdfDocument(data);
+ else if(["png","jpg","jpeg","webp","bmp"].includes(ext)){const mime=ext==="jpg"?"image/jpeg":"image/"+ext;text=await recognizeImageBlob(new Blob([data],{type:mime}));}
  else if(ext==="rtf")text=bytesToText(data).replace(/\\'[0-9a-f]{2}/gi," ").replace(/\\[a-z]+-?\d* ?/gi," ").replace(/[{}]/g," ");
  else text=bytesToText(data);
  return cleanExtractedText(text,ext);
