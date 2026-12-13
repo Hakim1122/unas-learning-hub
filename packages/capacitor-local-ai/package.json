@@ -1,0 +1,14 @@
+{
+  "name": "@ai-belajar/capacitor-local-ai",
+  "version": "0.1.0",
+  "description": "On-device llama.cpp Capacitor plugin for AI BELAJAR",
+  "main": "src/index.js",
+  "types": "src/definitions.d.ts",
+  "files": [
+    "android",
+    "src"
+  ],
+  "peerDependencies": {
+    "@capacitor/core": ">=7.0.0"
+  }
+}
