@@ -392,28 +392,30 @@ async function extractPdfDocument(bytes){
  const pdfjs=await window.pdfjsLibPromise;
  if(!pdfjs)return extractPdfText(bytes);
  const pdf=await pdfjs.getDocument({data:bytes,cMapUrl:new URL("./vendor/pdfjs/cmaps/",document.baseURI).toString(),cMapPacked:true,standardFontDataUrl:new URL("./vendor/pdfjs/standard_fonts/",document.baseURI).toString()}).promise;
- if(pdf.numPages>120)throw new Error("PDF memiliki lebih dari 120 halaman. Pecah dokumen menjadi beberapa file agar pemrosesan tetap ringan.");
- const pages=[];
+ const pages=[],feedback=document.querySelector("#uploadFeedback");
  try{
   for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+   if(feedback)feedback.textContent="Membaca PDF: halaman "+pageNo+" dari "+pdf.numPages;
    const page=await pdf.getPage(pageNo),content=await page.getTextContent();
    let text=content.items.map(item=>item.str||"").join(" ").replace(/\s+/g," ").trim();
    if(text.length<35){
-    const natural=page.getViewport({scale:1}),scale=Math.min(1.65,1800/natural.width),viewport=page.getViewport({scale});
+    const natural=page.getViewport({scale:1}),scale=Math.min(1.5,1600/natural.width),viewport=page.getViewport({scale});
     const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    const context=canvas.getContext("2d",{alpha:false});
-    await page.render({canvasContext:context,viewport}).promise;
-    text=await recognizeImageBlob(canvas);
-    canvas.width=0;canvas.height=0;
-    if(text)text="[OCR] "+text;
+    try{
+     const context=canvas.getContext("2d",{alpha:false});
+     await page.render({canvasContext:context,viewport}).promise;
+     text=await recognizeImageBlob(canvas);
+     if(text)text="[OCR] "+text;
+    }finally{canvas.width=0;canvas.height=0;}
    }
    if(text)pages.push("Halaman "+pageNo+"\n"+text);
    page.cleanup();
+   if(pageNo%10===0)await new Promise(resolve=>setTimeout(resolve,0));
   }
  }finally{await pdf.destroy();}
  return pages.join("\n\n").trim();
 }
-async function extractDocumentText(entry){
+function extractDocumentText(entry){
  const ext=getExt(entry.name),data=await unpackZipEntry(entry);let text="";
  if(ext==="docx"||ext==="pptx")text=await extractOfficeXml(data,ext);
  else if(ext==="pdf")text=await extractPdfDocument(data);
@@ -430,7 +432,7 @@ async function getExtractedDocumentSummaries(){
  const db=await openMaterialDatabase();
  return new Promise((resolve,reject)=>{
   const items=[],tx=db.transaction("documents","readonly"),request=tx.objectStore("documents").openCursor();
-  request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const d=cursor.value;items.push({id:d.id,archiveId:d.archiveId,archiveName:d.archiveName,name:d.name,ext:d.ext,size:d.size,chars:d.chars,addedAt:d.addedAt,chunkCount:(d.chunks||[]).length,studyProgress:d.studyProgress||0,quizAttempts:d.quizAttempts||0,bestScore:d.bestScore,examAttempts:d.examAttempts||0,bestExamScore:d.bestExamScore});cursor.continue();};
+  request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const d=cursor.value;items.push({id:d.id,archiveId:d.archiveId,archiveName:d.archiveName,name:d.name,courseName:d.courseName||'',lecturerName:d.lecturerName||'',weekName:d.weekName||'',ext:d.ext,size:d.size,chars:d.chars,addedAt:d.addedAt,chunkCount:(d.chunks||[]).length,studyProgress:d.studyProgress||0,quizAttempts:d.quizAttempts||0,bestScore:d.bestScore,examAttempts:d.examAttempts||0,bestExamScore:d.bestExamScore});cursor.continue();};
   tx.oncomplete=()=>{db.close();resolve(items);};tx.onerror=()=>{db.close();reject(tx.error);};
  });
 }
@@ -529,17 +531,23 @@ const scheduleDays=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
 function safeScheduleLoad(){try{const value=JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&x.id&&x.subject&&x.day&&x.start&&x.end):[];}catch{return[];}}
 function safeScheduleSave(items){try{localStorage.setItem(SCHEDULE_STORAGE_KEY,JSON.stringify(items));return true;}catch{return false;}}
 function escapeStudyHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-function inferCourseName(doc){
- if(doc.courseName&&String(doc.courseName).trim())return String(doc.courseName).trim();
- const path=String(doc.name||"").replace(/\\/g,"/").split("/");
- if(path.length>1&&path[0]&&!/\.[a-z0-9]{2,5}$/i.test(path[0]))return path[0].replace(/[_-]+/g," ").trim();
- return String(doc.archiveName||doc.name||"Materi tanpa nama").replace(/\.(zip|pdf)$/i,"").replace(/[_-]+/g," ").trim()||"Materi tanpa nama";
+function naturalSort(a,b){return String(a||"").localeCompare(String(b||""),"id",{numeric:true,sensitivity:"base"});}
+function archiveBaseName(name){return String(name||"Materi tanpa nama").split("/").pop().replace(/\.(zip|pdf)$/i,"").replace(/[_-]+/g," ").trim()||"Materi tanpa nama";}
+function getArchiveHierarchy(doc){
+ const path=String(doc.name||"").replace(/\\/g,"/").split("/").filter(Boolean),folders=path.slice(0,-1);
+ let courseName=archiveBaseName(doc.archiveName||doc.name),lecturerName="",weekName="";
+ if(folders.length>=3){courseName=folders[0].replace(/[_-]+/g," ").trim();lecturerName=folders[1].replace(/[_-]+/g," ").trim();weekName=folders[2].replace(/[_-]+/g," ").trim();}
+ else if(folders.length===2){lecturerName=folders[0].replace(/[_-]+/g," ").trim();weekName=folders[1].replace(/[_-]+/g," ").trim();}
+ else if(folders.length===1){lecturerName=folders[0].replace(/[_-]+/g," ").trim();}
+ return{courseName:doc.courseName||courseName,lecturerName:doc.lecturerName||lecturerName,weekName:doc.weekName||weekName};
 }
+function inferCourseName(doc){return getArchiveHierarchy(doc).courseName;}
 function courseKey(name){return String(name).trim().toLocaleLowerCase("id-ID");}
 function groupStudyCourses(docs){
  const groups=new Map();
- docs.forEach(doc=>{const name=inferCourseName(doc),key=courseKey(name);if(!groups.has(key))groups.set(key,{id:key,name,docs:[]});groups.get(key).docs.push(doc);});
- return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,"id"));
+ docs.forEach(doc=>{const hierarchy=getArchiveHierarchy(doc),name=hierarchy.courseName,key=courseKey(name);if(!groups.has(key))groups.set(key,{id:key,name,docs:[]});groups.get(key).docs.push({...doc,...hierarchy});});
+ for(const group of groups.values())group.docs.sort((a,b)=>naturalSort(a.lecturerName,b.lecturerName)||naturalSort(a.weekName,b.weekName)||naturalSort(a.name,b.name));
+ return [...groups.values()].sort((a,b)=>naturalSort(a.name,b.name));
 }
 async function getExtractedDocumentSummaries(){
  const db=await openMaterialDatabase();
@@ -554,7 +562,7 @@ async function processMaterialArchive(id){
  if(!archive||!archive.file)throw new Error("File materi tidak ditemukan di penyimpanan lokal.");
  await updateArchiveRecord(id,{status:"processing",error:""});
  let done=0,skipped=0;
- const saveDoc=async(name,ext,size,text,courseName)=>{
+ const saveDoc=async(name,ext,size,text,courseName,lecturerName='',weekName='')=>{
   const cleaned=cleanExtractedText(text,ext);
   if(cleaned.length<30){skipped++;return;}
   const docId=id+"::"+name;
@@ -568,13 +576,12 @@ async function processMaterialArchive(id){
   const text=await extractPdfDocument(bytes);
   await saveDoc(archive.name,"pdf",archive.size,text,inferCourseName({name:archive.name,archiveName:archive.name}));
  }else if(ext==="zip"){
-  const entries=await readZipEntries(await archive.file.arrayBuffer()),documents=entries.filter(entry=>ALLOWED_DOC_EXTENSIONS.includes(getExt(entry.name)));
+  const entries=await readZipEntries(await archive.file.arrayBuffer()),documents=entries.filter(entry=>ALLOWED_DOC_EXTENSIONS.includes(getExt(entry.name))).sort((a,b)=>naturalSort(a.name,b.name));
   if(!documents.length)throw new Error("ZIP tidak berisi dokumen yang didukung.");
   for(const entry of documents){
    const text=await extractDocumentText(entry);
-   const path=entry.name.replace(/\\/g,"/").split("/");
-   const courseName=path.length>2?path[path.length-2].replace(/[_-]+/g," ").trim():path.length>1?path[0].replace(/[_-]+/g," ").trim():inferCourseName({name:entry.name,archiveName:archive.name});
-   await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,courseName);
+   const hierarchy=getArchiveHierarchy({name:entry.name,archiveName:archive.name});
+   await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,hierarchy.courseName,hierarchy.lecturerName,hierarchy.weekName);
   }
  }else throw new Error("Format file tidak didukung. Gunakan ZIP atau PDF.");
  if(!done)throw new Error("Tidak ada teks yang berhasil dibaca. Periksa file PDF atau isi ZIP, lalu coba lagi.");
@@ -657,7 +664,19 @@ async function openImportedCourse(key){
  if(!course||!panel)return;
  panel.innerHTML="";const title=document.createElement("h1");title.textContent=course.name;const intro=document.createElement("p");intro.className="muted";intro.textContent="Mata kuliah ini dibentuk dari file yang kamu unggah. Materi, latihan, dan simulasi hanya memakai dokumen yang berhasil dibaca.";
  const list=document.createElement("div");list.className="course-material-list";
- course.docs.forEach(doc=>{const row=document.createElement("div");row.className="course-material-row";const info=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small");name.textContent=doc.name;meta.textContent=doc.ext.toUpperCase()+" · "+doc.chunkCount+" bagian · "+formatFileSize(doc.size);info.append(name,meta);const button=document.createElement("button");button.type="button";button.textContent="Baca & pelajari";button.addEventListener("click",()=>openDocumentStudy(doc.id));row.append(info,button);list.append(row);});
+ const lecturers=new Map();
+ course.docs.forEach(doc=>{const lecturer=doc.lecturerName||"Materi tanpa nama dosen",week=doc.weekName||"Minggu belum ditentukan";if(!lecturers.has(lecturer))lecturers.set(lecturer,new Map());const weeks=lecturers.get(lecturer);if(!weeks.has(week))weeks.set(week,[]);weeks.get(week).push(doc);});
+ for(const [lecturer,weeks] of [...lecturers.entries()].sort((a,b)=>naturalSort(a[0],b[0]))){
+  const lecturerHeading=document.createElement("h2");lecturerHeading.className="material-group-heading";lecturerHeading.textContent=lecturer;list.append(lecturerHeading);
+  for(const [week,weekDocs] of [...weeks.entries()].sort((a,b)=>naturalSort(a[0],b[0]))){
+   const weekHeading=document.createElement("h3");weekHeading.className="material-week-heading";weekHeading.textContent=week;list.append(weekHeading);
+   for(const doc of weekDocs.sort((a,b)=>naturalSort(a.name,b.name))){
+    const row=document.createElement("div");row.className="course-material-row";const info=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small");
+    name.textContent=doc.name.split("/").pop();meta.textContent=doc.ext.toUpperCase()+" · "+doc.chunkCount+" bagian · "+formatFileSize(doc.size);
+    info.append(name,meta);const button=document.createElement("button");button.type="button";button.textContent="Baca & pelajari";button.addEventListener("click",()=>openDocumentStudy(doc.id));row.append(info,button);list.append(row);
+   }
+  }
+ }
  panel.append(title,intro,list);showPage("course-detail");
 }
 async function renderPractice(){
