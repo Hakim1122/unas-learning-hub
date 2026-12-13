@@ -11,7 +11,7 @@ Last updated: 2026-12-12
 - ZIP reader for stored and deflate entries, with path traversal/symlink/encryption checks and file-count, per-file, total-expanded-size, and compression-ratio limits.
 - Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
 - PDF.js-based text extraction with page numbers, plus bundled offline Tesseract OCR for scanned PDFs and image files (Indonesian + English).
-- Extracted document library, reader, chunking, filename/section metadata, local keyword retrieval, source excerpts in chat, flashcards with reveal controls, scored fill-in-the-blank recall practice, progress tracking, and original ZIP export.
+- Extracted document library, reader, chunking, filename/section/page metadata, local keyword retrieval, source excerpts in chat, flashcards with reveal controls, scored fill-in-the-blank recall practice, timed document-based exams, progress analytics, and original ZIP export.
 - Android display name changed to AI BELAJAR while retaining the existing application ID for app-update compatibility.
 - GitHub Actions now builds an APK artifact from the V2 development branch and validates JavaScript syntax before building.
 
