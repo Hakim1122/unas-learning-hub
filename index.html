@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="UNAS Learning Hub — ruang belajar dan simulasi ujian Semester 1.">
-  <title>UNAS Learning Hub</title>
+  <meta name="description" content="AI BELAJAR — ruang belajar pribadi berbasis materi milikmu.">
+  <title>AI BELAJAR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="UNAS Learning Hub">
-        <span class="brand-mark">U</span><span><b>UNAS</b><small>LEARNING HUB</small></span>
+      <a class="brand" href="#" aria-label="AI BELAJAR">
+        <span class="brand-mark">U</span><span><b>AI BELAJAR</b><small>PERSONAL LEARNING SPACE</small></span>
       </a>
       <div class="side-label">MENU UTAMA</div>
       <nav class="side-nav">
@@ -27,10 +27,10 @@
         <button class="nav-link" data-page="tutor"><span>✦</span> AI Tutor</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="side-label">SEMESTER</div>
-        <div class="semester-pill">Semester 1 · 2026</div>
-        <p class="sidebar-note">Belajar bertahap. Pahami konsep. Siap menghadapi ujian.</p>
-        <div class="profile"><div class="avatar">L</div><div><b>Mahasiswa</b><small>UNAS · Semester 1</small></div></div>
+        <div class="side-label">RUANG PRIBADI</div>
+        <div class="semester-pill">Materi & progres tersimpan lokal</div>
+        <p class="sidebar-note">Unggah materi sendiri, pahami konsep, dan belajar sesuai tujuanmu.</p>
+        <div class="profile"><div class="avatar">U</div><div><b>Pengguna</b><small>Workspace pribadi</small></div></div>
       </div>
     </aside>
 
@@ -38,7 +38,7 @@
       <header class="topbar">
         <button class="mobile-menu" id="menuToggle" aria-label="Buka menu">☰</button>
         <div class="breadcrumb">Workspace <span>/</span> <b id="pageCrumb">Dashboard</b></div>
-        <div class="top-actions"><span class="status-dot"></span><span>Progress tersimpan di perangkat ini</span></div>
+        <div class="top-actions"><span class="status-dot"></span><span>Data tersimpan di perangkat ini</span></div>
       </header>
 
       <section class="page active" id="page-dashboard">
@@ -85,11 +85,26 @@
         <div class="panel" id="progressDetails"></div>
       </section>
 
-      <section class="page" id="page-tutor">
-        <div class="page-heading"><div class="eyebrow">TEMAN BELAJAR</div><h1>AI Tutor</h1><p class="muted">Asisten belajar untuk menjelaskan konsep, membahas soal, dan membantu persiapan ujian.</p></div>
-        <div class="panel tutor-panel"><div class="tutor-head"><div class="tutor-avatar">✦</div><div><b>UNAS AI Tutor</b><small><span class="status-dot"></span> Tampilan awal · koneksi AI belum diaktifkan</small></div></div><div class="chat-messages" id="chatMessages"><div class="chat-bubble assistant">Halo! Aku siap membantu kamu belajar. Untuk saat ini, fitur percakapan AI masih menunggu konfigurasi backend dan API secara aman. Kamu bisa mulai dengan memilih mata kuliah di menu Mata Kuliah.</div></div><form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Tulis pertanyaan belajar..." maxlength="2000" required><button type="submit">Kirim ↑</button></form><p class="security-note">Kunci API tidak boleh dimasukkan ke file frontend atau repository publik. Integrasi AI akan memakai backend dan secret environment.</p></div>
+      <section class="page tutor-page" id="page-tutor">
+        <div class="chat-workspace">
+          <aside class="chat-history-panel">
+            <div class="chat-history-top"><div><div class="eyebrow">RUANG DISKUSI</div><h2>Percakapan</h2></div><button type="button" class="new-chat-button" id="newChatButton" aria-label="Percakapan baru">＋</button></div>
+            <button type="button" class="new-chat-wide" id="newChatWide">＋ Percakapan baru</button>
+            <div class="chat-history-list" id="chatHistoryList" aria-label="Daftar percakapan"></div>
+            <div class="chat-history-foot"><span class="local-status-dot"></span><div><b>Mode persiapan</b><small>Model AI belum dipasang</small></div></div>
+          </aside>
+          <section class="chat-main">
+            <header class="chat-main-header"><div class="chat-assistant-mark">✳</div><div class="chat-title-wrap"><b>AI BELAJAR</b><small>Asisten belajar pribadimu</small></div><span class="model-status"><i></i> AI belum tersedia</span></header>
+            <div class="chat-context-strip"><span>SUMBER JAWABAN</span><b>Materi milikmu akan diprioritaskan</b><small>Pengetahuan tambahan akan diberi label terpisah.</small></div>
+            <div class="chat-thread" id="chatMessages" aria-live="polite">
+              <div class="chat-welcome" id="chatWelcome"><div class="chat-welcome-icon">✳</div><div class="eyebrow">TEMAN BELAJAR YANG MEMAHAMI MATERIMU</div><h1>Apa yang ingin<br><em>kamu pelajari?</em></h1><p>Mulai dengan menulis pertanyaan atau tujuan belajarmu. Nantinya AI akan menjelaskan berdasarkan dokumen yang kamu unggah, lengkap dengan sumber halaman atau bagian.</p><div class="chat-suggestions"><button type="button" data-chat-prompt="Jelaskan materi ini dari dasar dengan contoh bertahap.">Jelaskan materi dari dasar <span>↗</span></button><button type="button" data-chat-prompt="Bantu saya memahami dan menyelesaikan soal ini langkah demi langkah.">Bahas soal langkah demi langkah <span>↗</span></button><button type="button" data-chat-prompt="Buatkan rangkuman dan latihan soal dari materi yang saya pelajari.">Buat rangkuman dan latihan <span>↗</span></button><button type="button" data-chat-prompt="Uji pemahaman saya dengan pertanyaan satu per satu.">Uji pemahaman saya <span>↗</span></button></div></div>
+            </div>
+            <div class="chat-composer-wrap"><form id="chatForm" class="chat-composer"><textarea id="chatInput" rows="1" maxlength="4000" placeholder="Tanyakan sesuatu tentang materi belajarmu..." aria-label="Tulis pesan" required></textarea><button type="submit" id="chatSendButton" aria-label="Simpan pesan">↑</button></form><div class="chat-composer-meta"><span>Enter untuk mengirim · Shift + Enter untuk baris baru</span><span>Pesan disimpan di perangkat ini</span></div></div>
+            <div class="chat-unavailable-note"><span>ⓘ</span><p><b>AI belum aktif.</b> Pesanmu akan tersimpan sebagai catatan, tetapi belum dijawab sampai kita memasang Local AI bersama.</p></div>
+          </section>
+        </div>
       </section>
-      <footer class="footer">UNAS Learning Hub <span>·</span> Versi awal · Data progres disimpan secara lokal</footer>
+      <footer class="footer">AI BELAJAR <span>·</span> Ruang belajar pribadi</footer>
     </main>
   </div>
   <script src="content.js"></script>
