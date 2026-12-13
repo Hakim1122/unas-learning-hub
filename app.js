@@ -149,7 +149,7 @@ function openCourse(id){
  }));
  showPage("course-detail");
 }
-function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===id));const labels={dashboard:"Dashboard",courses:"Mata Kuliah",practice:"Latihan Soal",exam:"Simulasi Ujian",progress:"Progres Belajar",tutor:"AI Tutor","course-detail":"Detail Mata Kuliah"};document.querySelector("#pageCrumb").textContent=labels[id]||"Belajar";document.querySelector("#sidebar").classList.remove("open");if(id==="progress")renderProgress()}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+id));document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===id));const labels={dashboard:"Dashboard",materials:"Materi Saya",courses:"Mata Kuliah",practice:"Latihan Soal",exam:"Simulasi Ujian",progress:"Progres Belajar",tutor:"AI Tutor","course-detail":"Detail Mata Kuliah"};document.querySelector("#pageCrumb").textContent=labels[id]||"Belajar";document.querySelector("#sidebar").classList.remove("open");if(id==="progress")renderProgress()}
 function renderProgress(){const el=document.querySelector("#progressDetails");el.innerHTML=`<h3>Progres per mata kuliah</h3><div class="topic-list" style="margin-top:18px">${courses.map(c=>`<div class="topic-item"><div><b>${c.name}</b><small>${(state.done[c.id]||[]).length} dari ${c.topics.length} topik selesai</small></div><b>${progress(c)}%</b></div>`).join("")}</div><p class="muted">Jumlah latihan: ${state.attempts} · Nilai simulasi tersimpan: ${state.scores.length}</p>`}
 function renderPractice(){const id=document.querySelector("#practiceCourse").value,c=courses.find(x=>x.id===id),qs=samples[id]||[];document.querySelector("#practiceContent").innerHTML=qs.map((q,i)=>`<div class="question-card"><div class="eyebrow">SOAL ${i+1}</div><p>${q.q}</p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}<div id="feedback${i}"></div><button class="primary-button" data-check="${i}">Periksa jawaban</button></div>`).join("")||"<p class='muted'>Belum ada latihan untuk mata kuliah ini.</p>";document.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.check),q=qs[i],v=document.querySelector(`input[name="q${i}"]:checked`),f=document.querySelector("#feedback"+i);if(!v){f.innerHTML='<div class="feedback bad">Pilih jawaban terlebih dahulu.</div>';return}state.attempts++;save();f.innerHTML=`<div class="feedback ${Number(v.value)===q.a?"good":"bad"}">${Number(v.value)===q.a?"Benar!":"Belum tepat."} ${q.e}</div>`;b.disabled=true;b.textContent="Sudah diperiksa"}))}
 function startExam(){const id=document.querySelector("#examCourse").value,qs=samples[id]||[],el=document.querySelector("#examContent");if(!qs.length){el.innerHTML="<p class='muted'>Paket soal untuk mata kuliah ini belum tersedia.</p>";return}let left=1500;el.innerHTML=`<div class="question-card"><b id="timer">25:00</b>${qs.map((q,i)=>`<p>${i+1}. ${q.q}</p>${q.o.map((o,j)=>`<label class="option"><input type="radio" name="exam${i}" value="${j}"> ${String.fromCharCode(65+j)}. ${o}</label>`).join("")}`).join("")}<button class="primary-button" id="submitExam">Kumpulkan jawaban</button></div>`;const tick=setInterval(()=>{left--;const t=document.querySelector("#timer");if(!t){clearInterval(tick);return}t.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");if(left<=0){clearInterval(tick);submit()}},1000);function submit(){clearInterval(tick);let correct=0;qs.forEach((q,i)=>{const a=document.querySelector(`input[name="exam${i}"]:checked`);if(a&&Number(a.value)===q.a)correct++});const score=Math.round(correct/qs.length*100);state.scores.push(score);state.attempts+=qs.length;save();el.innerHTML=`<div class="feedback ${score>=60?"good":"bad"}"><b>Nilai simulasi: ${score}/100</b><br>${correct} dari ${qs.length} jawaban benar.</div>`;};document.querySelector("#submitExam").addEventListener("click",submit)}
@@ -226,3 +226,74 @@ document.querySelectorAll('[data-chat-prompt]').forEach(button=>button.addEventL
 chatInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatForm.requestSubmit();}});
 chatForm?.addEventListener('submit',event=>{event.preventDefault();const message=chatInput.value.trim();if(!message)return;chatInput.value='';submitLocalChatMessage(message);});
 renderChatHistory();renderActiveChat();
+
+
+// Personal ZIP archive storage. Archives remain on this device; extraction is a later stage.
+const MATERIAL_DB_NAME="aiBelajarV2Materials";
+const MATERIAL_STORE_NAME="archives";
+const MAX_ARCHIVE_BYTES=250*1024*1024;
+function openMaterialDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(new Error("Penyimpanan file lokal tidak didukung di perangkat ini."));return;}
+  const request=indexedDB.open(MATERIAL_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(MATERIAL_STORE_NAME))db.createObjectStore(MATERIAL_STORE_NAME,{keyPath:"id"});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Tidak dapat membuka penyimpanan lokal."));
+ });
+}
+async function saveMaterialArchive(file){
+ const db=await openMaterialDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(MATERIAL_STORE_NAME,"readwrite");
+  tx.objectStore(MATERIAL_STORE_NAME).put({id:makeChatId(),name:file.name,size:file.size,type:file.type,addedAt:Date.now(),file:file});
+  tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error("File gagal disimpan."));};tx.onabort=()=>{db.close();reject(tx.error||new Error("Penyimpanan dibatalkan."));};
+ });
+}
+async function readMaterialArchives(){
+ const db=await openMaterialDatabase();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(MATERIAL_STORE_NAME,"readonly");const req=tx.objectStore(MATERIAL_STORE_NAME).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();});
+}
+async function deleteMaterialArchive(id){
+ const db=await openMaterialDatabase();
+ return new Promise((resolve,reject)=>{const tx=db.transaction(MATERIAL_STORE_NAME,"readwrite");tx.objectStore(MATERIAL_STORE_NAME).delete(id);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});
+}
+function formatFileSize(bytes){if(bytes<1024)return bytes+" B";if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";return (bytes/(1024*1024)).toFixed(1)+" MB";}
+async function renderMaterialArchives(){
+ const list=document.querySelector("#materialsFileList");if(!list)return;
+ try{
+  const files=await readMaterialArchives();const count=document.querySelector("#materialsCount");if(count)count.textContent=files.length+" file";list.innerHTML="";
+  if(!files.length){list.innerHTML='<div class="materials-empty">Belum ada materi. Tambahkan file ZIP pertamamu.</div>';return;}
+  files.sort((a,b)=>b.addedAt-a.addedAt).forEach(file=>{
+   const card=document.createElement("article");card.className="materials-file-card";
+   const icon=document.createElement("div");icon.className="materials-file-icon";icon.textContent="ZIP";
+   const info=document.createElement("div");info.className="materials-file-info";
+   const name=document.createElement("b");name.textContent=file.name;
+   const meta=document.createElement("small");meta.textContent=formatFileSize(file.size)+" · Disimpan "+new Date(file.addedAt).toLocaleString("id-ID");
+   info.append(name,meta);const state=document.createElement("span");state.className="materials-file-state";state.textContent="Tersimpan · belum diproses";
+   const remove=document.createElement("button");remove.type="button";remove.className="materials-file-delete";remove.textContent="×";remove.setAttribute("aria-label","Hapus "+file.name);
+   remove.addEventListener("click",async()=>{if(!confirm("Hapus file "+file.name+" dari perangkat ini?"))return;await deleteMaterialArchive(file.id);renderMaterialArchives();});
+   card.append(icon,info,state,remove);list.appendChild(card);
+  });
+ }catch(error){list.innerHTML='<div class="materials-empty">Penyimpanan lokal belum dapat dibuka: '+escapeChatText(error.message)+"</div>";}
+}
+async function handleMaterialFile(file){
+ const feedback=document.querySelector("#uploadFeedback");if(!file)return;
+ const fail=message=>{feedback.textContent=message;feedback.className="upload-feedback error";};
+ if(!/\\.zip$/i.test(file.name)){fail("Format belum didukung. Pilih file .ZIP.");return;}
+ if(file.size>MAX_ARCHIVE_BYTES){fail("Ukuran file melebihi batas 250 MB.");return;}
+ if(file.size<4){fail("File terlalu kecil untuk menjadi arsip ZIP yang valid.");return;}
+ try{
+  const header=new Uint8Array(await file.slice(0,4).arrayBuffer());
+  if(header[0]!==0x50||header[1]!==0x4b){fail("File ini tidak memiliki tanda arsip ZIP yang valid.");return;}
+  await saveMaterialArchive(file);feedback.textContent="Berhasil disimpan di perangkat ini. Isi ZIP belum diekstrak atau dibaca; tahap pemrosesan dokumen akan ditambahkan berikutnya.";feedback.className="upload-feedback success";
+  const input=document.querySelector("#zipFileInput");if(input)input.value="";await renderMaterialArchives();
+ }catch(error){fail("Gagal menyimpan file: "+error.message);}
+}
+const zipInput=document.querySelector("#zipFileInput");
+const zipDropzone=document.querySelector("#zipDropzone");
+zipInput?.addEventListener("change",event=>handleMaterialFile(event.target.files?.[0]));
+if(zipDropzone){
+ ["dragenter","dragover"].forEach(type=>zipDropzone.addEventListener(type,event=>{event.preventDefault();zipDropzone.classList.add("dragover");}));
+ ["dragleave","drop"].forEach(type=>zipDropzone.addEventListener(type,event=>{event.preventDefault();zipDropzone.classList.remove("dragover");}));
+ zipDropzone.addEventListener("drop",event=>handleMaterialFile(event.dataTransfer?.files?.[0]));
+}
+if(document.querySelector("#materialsFileList"))renderMaterialArchives();
