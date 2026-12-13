@@ -14,7 +14,8 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - ZIP central-directory parsing and extraction for stored/deflate entries.
 - Basic archive safety checks: traversal paths, symlinks, encrypted entries, file count, per-file size, total expanded size, and compression ratio.
 - Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
-- Basic text extraction from text-based PDFs.
+- PDF.js-based PDF text extraction with page numbers and local OCR fallback for scanned pages.
+- Offline Tesseract OCR bundled with Indonesian and English language data for scanned PDFs and PNG/JPG/JPEG/WEBP/BMP images.
 - Local document chunks, source filenames/sections, and keyword search.
 - Reader, source-derived flashcards, and fill-in-the-blank recall exercises.
 - Chat can surface matching local document excerpts while clearly stating that no AI answer was generated.
@@ -23,7 +24,7 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 
 ## Important limitations
 
-- Scanned/image-only PDF files need an OCR engine and OCR language data. OCR is not yet bundled.
+- OCR runs locally using bundled Indonesian and English language data. OCR quality still depends on scan clarity, resolution, and document layout.
 - PDF extraction is a lightweight text-layer parser, not a full PDF rendering/layout engine; complex fonts, columns, tables, and some compressed/object-stream PDFs may extract incompletely.
 - ZIP64, encrypted ZIPs, unsupported compression methods, and nested archives are not supported.
 - Flashcards and recall prompts are mechanical transformations of extracted text, not pedagogically reviewed AI-generated content.
