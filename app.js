@@ -190,7 +190,7 @@ function renderChatHistory(){
   const item=document.createElement('div');item.className='chat-history-item'+(chat.id===activeChatId?' active':'');
   const open=document.createElement('button');open.type='button';open.className='chat-history-open';
   open.innerHTML='<span class="chat-history-item-title">'+escapeChatText(chat.title||'Percakapan baru')+'</span><small>'+chat.messages.length+' pesan</small>';
-  open.addEventListener('click',()=>{activeChatId=chat.id;renderChatHistory();renderActiveChat();});
+  open.addEventListener('click',()=>{activeChatId=chat.id;document.querySelector('.chat-workspace')?.classList.remove('show-mobile-history');renderChatHistory();renderActiveChat();});
   const remove=document.createElement('button');remove.type='button';remove.className='chat-delete-button';remove.textContent='×';remove.setAttribute('aria-label','Hapus percakapan');
   remove.addEventListener('click',()=>{chatConversations=chatConversations.filter(c=>c.id!==chat.id);if(activeChatId===chat.id)activeChatId=chatConversations[0]?.id||null;persistChatConversations();renderChatHistory();renderActiveChat();});
   item.append(open,remove);list.appendChild(item);
@@ -210,7 +210,7 @@ function renderActiveChat(){
 }
 function startNewChat(){
  const chat={id:makeChatId(),title:'Percakapan baru',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
- chatConversations.unshift(chat);activeChatId=chat.id;persistChatConversations();renderChatHistory();renderActiveChat();document.querySelector('#chatInput')?.focus();
+ chatConversations.unshift(chat);activeChatId=chat.id;document.querySelector('.chat-workspace')?.classList.remove('show-mobile-history');persistChatConversations();renderChatHistory();renderActiveChat();document.querySelector('#chatInput')?.focus();
 }
 function submitLocalChatMessage(message){
  if(!activeConversation())startNewChat();const chat=activeConversation();
@@ -222,6 +222,7 @@ function submitLocalChatMessage(message){
 const chatForm=document.querySelector('#chatForm');const chatInput=document.querySelector('#chatInput');
 document.querySelector('#newChatButton')?.addEventListener('click',startNewChat);
 document.querySelector('#newChatWide')?.addEventListener('click',startNewChat);
+document.querySelector('#mobileHistoryToggle')?.addEventListener('click',()=>document.querySelector('.chat-workspace')?.classList.toggle('show-mobile-history'));
 document.querySelectorAll('[data-chat-prompt]').forEach(button=>button.addEventListener('click',()=>{chatInput.value=button.dataset.chatPrompt;chatInput.focus();}));
 chatInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatForm.requestSubmit();}});
 chatForm?.addEventListener('submit',event=>{event.preventDefault();const message=chatInput.value.trim();if(!message)return;chatInput.value='';submitLocalChatMessage(message);});
