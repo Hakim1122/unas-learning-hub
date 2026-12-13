@@ -61,16 +61,16 @@ public class LocalAiPlugin extends Plugin {
             try {
                 String question = call.getString("prompt", "");
                 String system = call.getString("systemPrompt", "");
-                StringBuilder prompt = new StringBuilder("<|im_start|>system\\n").append(system).append("\\n<|im_end|>\\n");
+                StringBuilder prompt = new StringBuilder("<|im_start|>system\n").append(system).append("\n<|im_end|>\n");
                 JSArray context = call.getArray("context");
                 if (context != null) for (int i = 0; i < context.length(); i++) {
                     JSONObject item = context.getJSONObject(i);
                     prompt.append("[SUMBER: ").append(item.optString("document", "Dokumen"));
                     if (item.has("page")) prompt.append(", halaman ").append(item.opt("page"));
-                    prompt.append("]\\n").append(item.optString("text", "")).append("\\n\\n");
+                    prompt.append("]\n").append(item.optString("text", "")).append("\n\n");
                 }
-                prompt.append("<|im_end|>\\n<|im_start|>user\\n").append(question).append("\\n<|im_end|>\\n<|im_start|>assistant\\n");
-                String answer = nativeGenerate(prompt.toString(), call.getInt("maxTokens", 900), call.getFloat("temperature", 0.3f));
+                prompt.append("<|im_end|>\n<|im_start|>user\n").append(question).append("\n<|im_end|>\n<|im_start|>assistant\n");
+                String answer = nativeGenerate(prompt.toString(), call.getData().optInt("maxTokens", 900), (float) call.getData().optDouble("temperature", 0.3));
                 if (answer == null || answer.trim().isEmpty()) throw new Exception("Model tidak menghasilkan jawaban. Periksa batas konteks atau format prompt.");
                 JSObject result = new JSObject(); result.put("text", answer); result.put("modelId", MODEL_ID); call.resolve(result);
             } catch (Exception e) { call.reject(e.getMessage()); }
