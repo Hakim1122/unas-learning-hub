@@ -8,6 +8,9 @@ on:
       - 'index.html'
       - 'style.css'
       - 'app.js'
+      - 'local-ai.js'
+      - 'config/**'
+      - 'docs/**'
       - 'content.js'
       - 'package.json'
       - 'capacitor.config.json'
@@ -39,7 +42,7 @@ jobs:
       - name: Prepare web assets and app icon
         run: |
           mkdir -p www resources
-          cp index.html style.css app.js content.js www/
+          cp index.html style.css app.js local-ai.js content.js www/
           npm run web:prepare
           sudo apt-get update
           sudo apt-get install -y imagemagick
