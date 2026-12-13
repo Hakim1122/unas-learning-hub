@@ -415,7 +415,7 @@ async function extractPdfDocument(bytes){
  }finally{await pdf.destroy();}
  return pages.join("\n\n").trim();
 }
-function extractDocumentText(entry){
+async function extractDocumentText(entry){
  const ext=getExt(entry.name),data=await unpackZipEntry(entry);let text="";
  if(ext==="docx"||ext==="pptx")text=await extractOfficeXml(data,ext);
  else if(ext==="pdf")text=await extractPdfDocument(data);
