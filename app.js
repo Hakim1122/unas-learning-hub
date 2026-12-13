@@ -221,7 +221,7 @@ function buildLocalTutorSystemPrompt(){
   "Informasi umum yang kamu tambahkan dari pengetahuan model harus dipisahkan dengan label 'Pengetahuan tambahan' dan jangan disamarkan sebagai isi dokumen.",
   "Untuk matematika dan pemrograman, jelaskan langkah demi langkah, tunjukkan rumus/variabel, substitusi, proses, dan hasil pemeriksaan.",
   "Cantumkan sumber hanya dari metadata konteks yang diberikan. Jangan membuat referensi baru."
- ].join("\\n");
+ ].join("\n");
 }
 async function updateLocalAIStatus(){
  const status=await window.AIBelajarLocalAI?.getStatus?.();
@@ -250,7 +250,7 @@ async function submitLocalChatMessage(message){
  try{
   const docs=await getExtractedDocumentSummaries(),matches=await searchLocalMaterialChunks(message,4);
   const context=matches.map((hit,index)=>{
-   const pageMatch=String(hit.chunk.text||"").match(/Halaman\\s+(\\d+)/i);
+   const pageMatch=String(hit.chunk.text||"").match(/Halaman\s+(\d+)/i);
    return {
     id:index+1,
     source:hit.doc.archiveName||hit.doc.name,
@@ -271,22 +271,22 @@ async function submitLocalChatMessage(message){
    });
    status=result.text.trim();
    if(context.length){
-    status+="\\n\\nSumber materi:";
-    context.forEach(source=>{status+="\\n• "+source.document+" · "+source.section+(source.page?" · Halaman "+source.page:"");});
+    status+="\n\nSumber materi:";
+    context.forEach(source=>{status+="\n• "+source.document+" · "+source.section+(source.page?" · Halaman "+source.page:"");});
    }else{
-    status+="\\n\\n**Pengetahuan tambahan:** Tidak ditemukan bagian dokumen yang cukup relevan untuk pertanyaan ini. Jawaban di atas tidak didukung oleh kutipan materi yang diunggah.";
+    status+="\n\n**Pengetahuan tambahan:** Tidak ditemukan bagian dokumen yang cukup relevan untuk pertanyaan ini. Jawaban di atas tidak didukung oleh kutipan materi yang diunggah.";
    }
   }else{
    status='Runtime AI lokal belum terpasang. Pesan tersimpan, tetapi belum ada jawaban AI yang dibuat.';
-   if(matches.length){status+='\\n\\nHASIL PENCARIAN MATERI LOKAL — ini hanya hasil pencarian, bukan jawaban AI:';context.forEach(source=>{status+='\\n\\n['+source.id+'] '+source.document+' · '+source.section+(source.page?' · Halaman '+source.page:'')+'\\n'+source.text;});}
-   else if(docs.length)status+='\\n\\nBelum ditemukan potongan materi yang cocok dengan kata kunci pertanyaan ini.';
-   else status+='\\n\\nBelum ada dokumen yang berhasil diproses di Materi Saya.';
+   if(matches.length){status+='\n\nHASIL PENCARIAN MATERI LOKAL — ini hanya hasil pencarian, bukan jawaban AI:';context.forEach(source=>{status+='\n\n['+source.id+'] '+source.document+' · '+source.section+(source.page?' · Halaman '+source.page:'')+'\n'+source.text;});}
+   else if(docs.length)status+='\n\nBelum ditemukan potongan materi yang cocok dengan kata kunci pertanyaan ini.';
+   else status+='\n\nBelum ada dokumen yang berhasil diproses di Materi Saya.';
   }
  }catch(error){
   status='AI lokal belum dapat menjawab: '+(error?.message||error);
   try{
    const matches=await searchLocalMaterialChunks(message,4);
-   if(matches.length){status+='\\n\\nHasil pencarian lokal (bukan jawaban AI):';matches.forEach((hit,index)=>{status+='\\n\\n['+(index+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\\n'+hit.chunk.text.slice(0,700);});}
+   if(matches.length){status+='\n\nHasil pencarian lokal (bukan jawaban AI):';matches.forEach((hit,index)=>{status+='\n\n['+(index+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\n'+hit.chunk.text.slice(0,700);});}
   }catch{}
  }
  chat.messages.push({role:'system',content:status,createdAt:Date.now()});
