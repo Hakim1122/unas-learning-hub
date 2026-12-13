@@ -401,3 +401,11 @@ body:not(.has-imported-materials) .nav-link[data-page="exam"]{display:none!impor
   .tutor-page.page.active{height:calc(100dvh - 88px);min-height:480px}
   .tutor-page .chat-workspace{height:100%;min-height:0}
 }
+
+/* Chat scroll: keep the message thread as the only vertically scrolling region. */
+.tutor-page.active{display:flex;flex-direction:column;min-height:0;}
+.chat-workspace{grid-template-rows:minmax(0,1fr);min-height:0;}
+.chat-main{min-height:0;overflow:hidden;}
+.chat-thread{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;}
+.chat-message-body{min-width:0;overflow-wrap:anywhere;}
+@media(max-width:650px){.tutor-page.active{height:calc(100dvh - 88px);min-height:0;}.chat-workspace{height:100%;min-height:0;}.chat-main{height:100%;}}
