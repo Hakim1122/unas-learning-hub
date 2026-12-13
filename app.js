@@ -505,3 +505,243 @@ function renderProgress(){
 
 // Refresh dashboard metrics after the IndexedDB stores are initialized.
 renderStats();
+
+
+// -----------------------------------------------------------------------------
+// AI BELAJAR V2: import-first workspace, direct PDF support and editable schedule
+// -----------------------------------------------------------------------------
+const SCHEDULE_STORAGE_KEY="aiBelajarScheduleV1";
+let editingScheduleId=null;
+let hasImportedStudyMaterials=false;
+const scheduleDays=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+function safeScheduleLoad(){try{const value=JSON.parse(localStorage.getItem(SCHEDULE_STORAGE_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&x.id&&x.subject&&x.day&&x.start&&x.end):[];}catch{return[];}}
+function safeScheduleSave(items){try{localStorage.setItem(SCHEDULE_STORAGE_KEY,JSON.stringify(items));return true;}catch{return false;}}
+function escapeStudyHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function inferCourseName(doc){
+ if(doc.courseName&&String(doc.courseName).trim())return String(doc.courseName).trim();
+ const path=String(doc.name||"").replace(/\\/g,"/").split("/");
+ if(path.length>1&&path[0]&&!/\.[a-z0-9]{2,5}$/i.test(path[0]))return path[0].replace(/[_-]+/g," ").trim();
+ return String(doc.archiveName||doc.name||"Materi tanpa nama").replace(/\.(zip|pdf)$/i,"").replace(/[_-]+/g," ").trim()||"Materi tanpa nama";
+}
+function courseKey(name){return String(name).trim().toLocaleLowerCase("id-ID");}
+function groupStudyCourses(docs){
+ const groups=new Map();
+ docs.forEach(doc=>{const name=inferCourseName(doc),key=courseKey(name);if(!groups.has(key))groups.set(key,{id:key,name,docs:[]});groups.get(key).docs.push(doc);});
+ return [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,"id"));
+}
+async function getExtractedDocumentSummaries(){
+ const db=await openMaterialDatabase();
+ return new Promise((resolve,reject)=>{
+  const items=[],tx=db.transaction("documents","readonly"),request=tx.objectStore("documents").openCursor();
+  request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const d=cursor.value;items.push({id:d.id,archiveId:d.archiveId,archiveName:d.archiveName,name:d.name,courseName:d.courseName||"",ext:d.ext,size:d.size,chars:d.chars,addedAt:d.addedAt,chunkCount:(d.chunks||[]).length,studyProgress:d.studyProgress||0,quizAttempts:d.quizAttempts||0,bestScore:d.bestScore,examAttempts:d.examAttempts||0,bestExamScore:d.bestExamScore});cursor.continue();};
+  tx.oncomplete=()=>{db.close();resolve(items);};tx.onerror=()=>{db.close();reject(tx.error||new Error("Gagal membaca dokumen."));};
+ });
+}
+async function processMaterialArchive(id){
+ const archives=await readMaterialArchives(),archive=archives.find(item=>item.id===id);
+ if(!archive||!archive.file)throw new Error("File materi tidak ditemukan di penyimpanan lokal.");
+ await updateArchiveRecord(id,{status:"processing",error:""});
+ let done=0,skipped=0;
+ const saveDoc=async(name,ext,size,text,courseName)=>{
+  const cleaned=cleanExtractedText(text,ext);
+  if(cleaned.length<30){skipped++;return;}
+  const docId=id+"::"+name;
+  const chunks=splitIntoChunks(cleaned).map((chunk,index)=>({id:docId+"::"+index,index,text:chunk.text,start:chunk.start,end:chunk.end,section:guessSection(cleaned,chunk.start)}));
+  await saveExtractedDocument({id:docId,archiveId:id,archiveName:archive.name,name,courseName,size,ext,addedAt:Date.now(),text:cleaned,chars:cleaned.length,chunks,studyProgress:0,quizAttempts:0,examAttempts:0});
+  done++;
+ };
+ const ext=getExt(archive.name);
+ if(ext==="pdf"){
+  const bytes=new Uint8Array(await archive.file.arrayBuffer());
+  const text=await extractPdfDocument(bytes);
+  await saveDoc(archive.name,"pdf",archive.size,text,inferCourseName({name:archive.name,archiveName:archive.name}));
+ }else if(ext==="zip"){
+  const entries=await readZipEntries(await archive.file.arrayBuffer()),documents=entries.filter(entry=>ALLOWED_DOC_EXTENSIONS.includes(getExt(entry.name)));
+  if(!documents.length)throw new Error("ZIP tidak berisi dokumen yang didukung.");
+  for(const entry of documents){
+   const text=await extractDocumentText(entry);
+   const path=entry.name.replace(/\\/g,"/").split("/");
+   const courseName=path.length>1?path[0].replace(/[_-]+/g," ").trim():inferCourseName({name:entry.name,archiveName:archive.name});
+   await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,courseName);
+  }
+ }else throw new Error("Format file tidak didukung. Gunakan ZIP atau PDF.");
+ if(!done)throw new Error("Tidak ada teks yang berhasil dibaca. Periksa file PDF atau isi ZIP, lalu coba lagi.");
+ await updateArchiveRecord(id,{status:"processed",processedCount:done,skippedCount:skipped,processedAt:Date.now(),error:""});
+ return{done,skipped};
+}
+async function handleMaterialFile(file){
+ const feedback=document.querySelector("#uploadFeedback");if(!file)return;
+ const fail=message=>{feedback.textContent=message;feedback.className="upload-feedback error";};
+ const ext=getExt(file.name);
+ if(!["zip","pdf"].includes(ext)){fail("Format belum didukung. Pilih file ZIP atau PDF.");return;}
+ const limit=ext==="pdf"?100*1024*1024:MAX_ARCHIVE_BYTES;
+ if(file.size>limit){fail("Ukuran file melewati batas "+(ext==="pdf"?"100 MB untuk PDF.":"250 MB untuk ZIP."));return;}
+ if(file.size<8){fail("File terlalu kecil atau tidak valid.");return;}
+ try{
+  const header=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(ext==="pdf"&&!(header[0]===0x25&&header[1]===0x50&&header[2]===0x44&&header[3]===0x46)){fail("File tidak memiliki header PDF yang valid.");return;}
+  if(ext==="zip"&&!(header[0]===0x50&&header[1]===0x4b)){fail("File tidak memiliki header ZIP yang valid.");return;}
+  if(navigator.storage?.persist)await navigator.storage.persist();
+  const id=makeChatId();await saveMaterialArchive(file);
+  const saved=(await readMaterialArchives()).find(item=>item.name===file.name&&item.size===file.size&&item.addedAt>Date.now()-5000);
+  if(!saved)throw new Error("File gagal ditemukan setelah disimpan.");
+  feedback.textContent="File tersimpan. Sedang membaca "+(ext==="pdf"?"PDF":"isi ZIP")+" secara lokal...";
+  feedback.className="upload-feedback";
+  try{
+   const result=await processMaterialArchive(saved.id);
+   feedback.textContent="Berhasil. "+result.done+" dokumen siap dipelajari"+(result.skipped?" · "+result.skipped+" file kosong dilewati":"")+". Menu Mata Kuliah, Latihan, dan Simulasi Ujian sekarang tersedia.";
+   feedback.className="upload-feedback success";
+  }catch(error){
+   await updateArchiveRecord(saved.id,{status:"error",error:error.message});
+   feedback.textContent="File tersimpan, tetapi belum dapat diproses: "+error.message;
+   feedback.className="upload-feedback error";
+  }
+  const input=document.querySelector("#zipFileInput");if(input)input.value="";
+  await renderMaterialArchives();await refreshStudyWorkspace();
+ }catch(error){fail("Gagal menyimpan atau membaca file: "+error.message);}
+}
+async function renderMaterialArchives(){
+ const list=document.querySelector("#materialsFileList");if(!list)return;
+ try{
+  const files=await readMaterialArchives(),count=document.querySelector("#materialsCount"),dashboardCount=document.querySelector("#dashboardArchiveCount");
+  if(count)count.textContent=files.length+" file";if(dashboardCount)dashboardCount.textContent=files.length;
+  list.innerHTML="";
+  if(!files.length)list.innerHTML='<div class="materials-empty">Belum ada materi. Tambahkan file ZIP atau PDF pertamamu.</div>';
+  files.sort((a,b)=>b.addedAt-a.addedAt).forEach(file=>{
+   const ext=getExt(file.name),card=document.createElement("article");card.className="materials-file-card";
+   const icon=document.createElement("div");icon.className="materials-file-icon";icon.textContent=ext.toUpperCase();
+   const info=document.createElement("div");info.className="materials-file-info";
+   const name=document.createElement("b");name.textContent=file.name;
+   const meta=document.createElement("small");meta.textContent=formatFileSize(file.size)+" · "+(file.status==="processed"?file.processedCount+" dokumen siap dipelajari":file.status==="processing"?"Sedang diproses":file.status==="error"?"Gagal diproses: "+(file.error||"perlu diperiksa"):"Tersimpan di perangkat");
+   info.append(name,meta);
+   const state=document.createElement("span");state.className="materials-file-state";state.textContent=file.status==="processed"?"Siap dipelajari":file.status==="error"?"Perlu diperiksa":"Belum diproses";
+   const actions=document.createElement("div");actions.className="processed-document-actions";
+   const process=document.createElement("button");process.type="button";process.textContent=file.status==="processed"?"Proses ulang":"Proses file";process.disabled=file.status==="processing";
+   process.addEventListener("click",async()=>{process.disabled=true;try{const result=await processMaterialArchive(file.id);const feedback=document.querySelector("#uploadFeedback");feedback.textContent="Selesai. "+result.done+" dokumen berhasil diproses.";feedback.className="upload-feedback success";}catch(error){await updateArchiveRecord(file.id,{status:"error",error:error.message});const feedback=document.querySelector("#uploadFeedback");feedback.textContent=error.message;feedback.className="upload-feedback error";}await renderMaterialArchives();await refreshStudyWorkspace();});
+   const download=document.createElement("button");download.type="button";download.textContent="Unduh";download.addEventListener("click",()=>{if(!file.file)return;const url=URL.createObjectURL(file.file),link=document.createElement("a");link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);});
+   const remove=document.createElement("button");remove.type="button";remove.textContent="Hapus";remove.addEventListener("click",async()=>{if(!confirm("Hapus "+file.name+" beserta hasil pembacaannya?"))return;await deleteDocumentsForArchive(file.id);await deleteMaterialArchive(file.id);await renderMaterialArchives();await refreshStudyWorkspace();});
+   actions.append(process,download,remove);card.append(icon,info,state,actions);list.appendChild(card);
+  });
+  await renderProcessedDocuments();await refreshStudyWorkspace();
+ }catch(error){list.innerHTML='<div class="materials-empty">Penyimpanan lokal belum dapat dibuka: '+escapeChatText(error.message)+'</div>';}
+}
+function renderCourseCards(target,courses){
+ if(!target)return;target.innerHTML="";
+ if(!courses.length){target.innerHTML='<div class="materials-empty">Belum ada mata kuliah. Unggah ZIP atau PDF, lalu tunggu sampai dokumen berhasil diproses.</div>';return;}
+ courses.forEach(course=>{
+  const card=document.createElement("article");card.className="course-card";card.tabIndex=0;card.setAttribute("role","button");
+  const top=document.createElement("div");top.className="course-top";
+  const icon=document.createElement("span");icon.className="course-icon blue";icon.textContent="▤";
+  const code=document.createElement("span");code.className="course-code";code.textContent=course.docs.length+" dokumen";
+  top.append(icon,code);const title=document.createElement("h3");title.textContent=course.name;
+  const desc=document.createElement("p");desc.textContent="Materi pribadi · "+course.docs.length+" dokumen";
+  const track=document.createElement("div");track.className="mini-track";const fill=document.createElement("div");const percent=Math.round(course.docs.reduce((n,d)=>n+(d.studyProgress||0),0)/course.docs.length);fill.style.width=percent+"%";track.append(fill);
+  card.append(top,title,desc,track);card.addEventListener("click",()=>openImportedCourse(course.id));card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openImportedCourse(course.id);}});target.append(card);
+ });
+}
+function renderCourses(){
+ getExtractedDocumentSummaries().then(docs=>{const groups=groupStudyCourses(docs);renderCourseCards(document.querySelector("#dashboardCourses"),groups.slice(0,3));renderCourseCards(document.querySelector("#allCourses"),groups);}).catch(()=>{});
+}
+async function openImportedCourse(key){
+ const docs=await getExtractedDocumentSummaries(),course=groupStudyCourses(docs).find(item=>item.id===key),panel=document.querySelector("#courseDetail");
+ if(!course||!panel)return;
+ panel.innerHTML="";const title=document.createElement("h1");title.textContent=course.name;const intro=document.createElement("p");intro.className="muted";intro.textContent="Mata kuliah ini dibentuk dari file yang kamu unggah. Materi, latihan, dan simulasi hanya memakai dokumen yang berhasil dibaca.";
+ const list=document.createElement("div");list.className="course-material-list";
+ course.docs.forEach(doc=>{const row=document.createElement("div");row.className="course-material-row";const info=document.createElement("div"),name=document.createElement("b"),meta=document.createElement("small");name.textContent=doc.name;meta.textContent=doc.ext.toUpperCase()+" · "+doc.chunkCount+" bagian · "+formatFileSize(doc.size);info.append(name,meta);const button=document.createElement("button");button.type="button";button.textContent="Baca & pelajari";button.addEventListener("click",()=>openDocumentStudy(doc.id));row.append(info,button);list.append(row);});
+ panel.append(title,intro,list);showPage("course-detail");
+}
+async function renderPractice(){
+ const docs=await getExtractedDocumentSummaries(),groups=groupStudyCourses(docs),select=document.querySelector("#practiceCourse"),content=document.querySelector("#practiceContent");if(!select||!content)return;
+ const current=select.value;select.innerHTML=groups.map(g=>'<option value="'+escapeStudyHtml(g.id)+'">'+escapeStudyHtml(g.name)+'</option>').join("");
+ if(current&&groups.some(g=>g.id===current))select.value=current;
+ const group=groups.find(g=>g.id===select.value)||groups[0];content.innerHTML="";
+ if(!group){content.innerHTML='<div class="materials-empty">Latihan akan tersedia setelah ZIP atau PDF berhasil diproses.</div>';return;}
+ group.docs.forEach(doc=>{const card=document.createElement("article");card.className="processed-document-card";const info=document.createElement("div");info.className="processed-document-info";const name=document.createElement("b");name.textContent=doc.name;const meta=document.createElement("small");meta.textContent=doc.chunkCount+" bagian materi · latihan dibuat dari isi dokumen";info.append(name,meta);const button=document.createElement("button");button.type="button";button.className="study-action";button.textContent="Buka latihan";button.addEventListener("click",()=>openDocumentStudy(doc.id));card.append(info,button);content.append(card);});
+}
+async function renderExamOptions(){
+ const docs=await getExtractedDocumentSummaries(),groups=groupStudyCourses(docs),select=document.querySelector("#examCourse"),content=document.querySelector("#examContent");if(!select||!content)return;
+ const current=select.value;select.innerHTML=groups.map(g=>'<option value="'+escapeStudyHtml(g.id)+'">'+escapeStudyHtml(g.name)+'</option>').join("");
+ if(current&&groups.some(g=>g.id===current))select.value=current;
+ const group=groups.find(g=>g.id===select.value)||groups[0];content.innerHTML="";
+ if(!group){content.innerHTML='<div class="materials-empty">Simulasi ujian akan tersedia setelah ZIP atau PDF berhasil diproses.</div>';return;}
+ group.docs.forEach(doc=>{const card=document.createElement("article");card.className="processed-document-card";const info=document.createElement("div");info.className="processed-document-info";const name=document.createElement("b");name.textContent=doc.name;const meta=document.createElement("small");meta.textContent=doc.chunkCount+" bagian materi · simulasi bersumber dari dokumen ini";info.append(name,meta);const button=document.createElement("button");button.type="button";button.className="study-action";button.textContent="Mulai simulasi";button.addEventListener("click",async()=>{await openDocumentStudy(doc.id);const examButton=[...document.querySelectorAll("#documentStudy button")].find(el=>el.textContent.includes("Mulai simulasi ujian"));if(examButton)examButton.click();});card.append(info,button);content.append(card);});
+}
+function renderPractice(){renderPracticeFromMaterials();}
+async function renderPracticeFromMaterials(){await renderPractice();}
+function startExam(){renderExamOptions();}
+async function refreshStudyWorkspace(){
+ try{
+  const docs=await getExtractedDocumentSummaries();hasImportedStudyMaterials=docs.length>0;
+  document.body.classList.toggle("has-imported-materials",hasImportedStudyMaterials);
+  document.querySelectorAll('.nav-link[data-page="courses"],.nav-link[data-page="practice"],.nav-link[data-page="exam"]').forEach(link=>link.hidden=!hasImportedStudyMaterials);
+  const heading=document.querySelector("#page-dashboard .section-heading h2");if(heading)heading.textContent=hasImportedStudyMaterials?"Mata kuliah dari materi kamu":"Materi yang kamu unggah";
+  renderCourses();await renderPractice();await renderExamOptions();
+  if(!hasImportedStudyMaterials&&["courses","practice","exam","course-detail"].includes(document.querySelector(".page.active")?.id?.replace("page-","")))showPage("materials");
+ }catch(error){console.warn("Workspace material status",error);}
+}
+function showPage(id){
+ if(["courses","practice","exam","course-detail"].includes(id)&&!hasImportedStudyMaterials){id="materials";}
+ document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id==="page-"+id));
+ document.querySelectorAll(".nav-link").forEach(button=>button.classList.toggle("active",button.dataset.page===id));
+ const labels={dashboard:"Dashboard",materials:"Materi Saya",courses:"Mata Kuliah",practice:"Latihan Soal",exam:"Simulasi Ujian",progress:"Progres Belajar",schedule:"Jadwal Kuliah",tutor:"AI Tutor","course-detail":"Detail Mata Kuliah"};
+ const crumb=document.querySelector("#pageCrumb");if(crumb)crumb.textContent=labels[id]||"Belajar";
+ document.querySelector("#sidebar")?.classList.remove("open");
+ if(id==="progress")renderProgress();
+ if(id==="schedule")renderSchedule();
+ if(id==="courses")renderCourses();
+ if(id==="practice")renderPractice();
+ if(id==="exam")renderExamOptions();
+}
+function renderProgress(){
+ const el=document.querySelector("#progressDetails");if(!el)return;
+ getExtractedDocumentSummaries().then(docs=>{
+  el.innerHTML="";const heading=document.createElement("h3");heading.textContent="Progres berdasarkan dokumen";
+  const intro=document.createElement("p");intro.className="study-intro";intro.textContent="Semua progres berasal dari materi yang kamu unggah dan pelajari.";
+  const list=document.createElement("div");list.className="topic-list";list.style.marginTop="18px";
+  if(!docs.length){const empty=document.createElement("p");empty.className="study-intro";empty.textContent="Belum ada dokumen yang diproses.";list.append(empty);}
+  docs.forEach(doc=>{const item=document.createElement("div");item.className="topic-item";const left=document.createElement("div"),name=document.createElement("b"),detail=document.createElement("small");name.textContent=doc.name;detail.textContent=(doc.quizAttempts||0)+" latihan · "+(doc.examAttempts||0)+" simulasi · nilai terbaik "+Math.max(doc.bestScore||0,doc.bestExamScore||0)+"%";left.append(name,detail);const score=document.createElement("b");score.textContent=(doc.studyProgress||0)+"%";item.append(left,score);list.append(item);});
+  el.append(heading,intro,list);
+ }).catch(error=>{el.textContent="Progres belum dapat dibaca: "+error.message;});
+}
+function renderSchedule(){
+ const list=document.querySelector("#scheduleList"),count=document.querySelector("#scheduleCount");if(!list)return;
+ const items=safeScheduleLoad().sort((a,b)=>scheduleDays.indexOf(a.day)-scheduleDays.indexOf(b.day)||a.start.localeCompare(b.start));
+ if(count)count.textContent=items.length+" jadwal";list.innerHTML="";
+ if(!items.length){list.innerHTML='<div class="materials-empty">Belum ada jadwal. Tambahkan jadwal kuliah pertamamu.</div>';return;}
+ items.forEach(item=>{
+  const card=document.createElement("article");card.className="schedule-item";
+  const time=document.createElement("div");time.className="schedule-time";time.textContent=item.start+"–"+item.end;const day=document.createElement("small");day.textContent=item.day;time.append(day);
+  const info=document.createElement("div");info.className="schedule-item-info";const subject=document.createElement("b");subject.textContent=item.subject;const meta=document.createElement("small");meta.textContent=[item.room,item.lecturer].filter(Boolean).join(" · ")||"Detail belum diisi";info.append(subject,meta);
+  if(item.notes){const notes=document.createElement("small");notes.textContent=item.notes;info.append(notes);}
+  const actions=document.createElement("div");actions.className="schedule-item-actions";const edit=document.createElement("button");edit.type="button";edit.textContent="Edit";edit.addEventListener("click",()=>editSchedule(item.id));const remove=document.createElement("button");remove.type="button";remove.textContent="Hapus";remove.addEventListener("click",()=>removeSchedule(item.id));actions.append(edit,remove);card.append(time,info,actions);list.append(card);
+ });
+}
+function resetScheduleForm(){
+ const form=document.querySelector("#scheduleForm");if(!form)return;form.reset();editingScheduleId=null;
+ const title=document.querySelector("#scheduleFormTitle"),save=document.querySelector("#scheduleSaveButton"),cancel=document.querySelector("#scheduleCancelEdit");
+ if(title)title.textContent="Tambah jadwal";if(save)save.textContent="Simpan jadwal";if(cancel)cancel.hidden=true;
+}
+function editSchedule(id){
+ const item=safeScheduleLoad().find(x=>x.id===id);if(!item)return;editingScheduleId=id;
+ document.querySelector("#scheduleSubject").value=item.subject;document.querySelector("#scheduleDay").value=item.day;document.querySelector("#scheduleStart").value=item.start;document.querySelector("#scheduleEnd").value=item.end;document.querySelector("#scheduleRoom").value=item.room||"";document.querySelector("#scheduleLecturer").value=item.lecturer||"";document.querySelector("#scheduleNotes").value=item.notes||"";
+ document.querySelector("#scheduleFormTitle").textContent="Ubah jadwal";document.querySelector("#scheduleSaveButton").textContent="Simpan perubahan";document.querySelector("#scheduleCancelEdit").hidden=false;document.querySelector("#scheduleForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function removeSchedule(id){
+ const next=safeScheduleLoad().filter(x=>x.id!==id);if(!safeScheduleSave(next)){alert("Jadwal tidak dapat disimpan. Penyimpanan perangkat mungkin penuh.");return;}if(editingScheduleId===id)resetScheduleForm();renderSchedule();
+}
+function initScheduleEditor(){
+ const form=document.querySelector("#scheduleForm");if(!form||form.dataset.bound==="1")return;form.dataset.bound="1";
+ form.addEventListener("submit",event=>{event.preventDefault();const subject=document.querySelector("#scheduleSubject").value.trim(),day=document.querySelector("#scheduleDay").value,start=document.querySelector("#scheduleStart").value,end=document.querySelector("#scheduleEnd").value;
+  if(!subject||!day||!start||!end){alert("Lengkapi mata kuliah, hari, dan waktu.");return;}if(end<=start){alert("Waktu selesai harus setelah waktu mulai.");return;}
+  const items=safeScheduleLoad(),record={id:editingScheduleId||makeChatId(),subject,day,start,end,room:document.querySelector("#scheduleRoom").value.trim(),lecturer:document.querySelector("#scheduleLecturer").value.trim(),notes:document.querySelector("#scheduleNotes").value.trim()};
+  const index=items.findIndex(x=>x.id===record.id);if(index>=0)items[index]=record;else items.push(record);
+  if(!safeScheduleSave(items)){alert("Jadwal gagal disimpan. Penyimpanan perangkat mungkin penuh.");return;}resetScheduleForm();renderSchedule();
+ });
+ document.querySelector("#scheduleCancelEdit")?.addEventListener("click",resetScheduleForm);
+}
+document.querySelector("#practiceCourse")?.addEventListener("change",renderPractice);
+document.querySelector("#examCourse")?.addEventListener("change",renderExamOptions);
+document.querySelector("#startExam")?.addEventListener("click",startExam);
+initScheduleEditor();
+refreshStudyWorkspace();
+renderSchedule();
