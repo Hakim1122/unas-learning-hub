@@ -1,13 +1,14 @@
 {
-  "name": "unas-learning-hub",
+  "name": "ai-belajar",
   "version": "1.0.0",
   "private": true,
-  "description": "UNAS Learning Hub for Android and iOS",
+  "description": "AI BELAJAR — personal offline-first learning workspace for Android",
   "scripts": {
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "ios:sync": "cap sync ios",
-    "ios:open": "cap open ios"
+    "ios:open": "cap open ios",
+    "check": "node --check app.js && node --check content.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
