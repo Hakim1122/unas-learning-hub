@@ -686,7 +686,7 @@ async function refreshStudyWorkspace(){
   document.body.classList.toggle("has-imported-materials",hasImportedStudyMaterials);
   document.querySelectorAll('.nav-link[data-page="courses"],.nav-link[data-page="practice"],.nav-link[data-page="exam"]').forEach(link=>link.hidden=!hasImportedStudyMaterials);
   const heading=document.querySelector("#page-dashboard .section-heading h2");if(heading)heading.textContent=hasImportedStudyMaterials?"Mata kuliah dari materi kamu":"Materi yang kamu unggah";
-  renderCourses();await renderPractice();await renderExamOptions();
+  renderCourses();await renderPractice();await renderExamOptions();renderStats();
   if(!hasImportedStudyMaterials&&["courses","practice","exam","course-detail"].includes(document.querySelector(".page.active")?.id?.replace("page-","")))showPage("materials");
  }catch(error){console.warn("Workspace material status",error);}
 }
