@@ -181,7 +181,7 @@ function persistChatConversations(){
 }
 function makeChatId(){ return 'chat-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function activeConversation(){ return chatConversations.find(c=>c.id===activeChatId)||null; }
-function escapeChatText(value){ return String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch])); }
+function escapeChatText(value){ return String(value).replace(/[&<>"\']/g,function(ch){ if(ch==="&")return "&amp;"; if(ch==="<")return "&lt;"; if(ch===">")return "&gt;"; if(ch==="\\"")return "&quot;"; return "&#39;"; }); }
 function showChatNotice(message){ const note=document.querySelector('.chat-unavailable-note p'); if(note)note.textContent=message; }
 function renderChatHistory(){
  const list=document.querySelector('#chatHistoryList');if(!list)return;list.innerHTML='';
