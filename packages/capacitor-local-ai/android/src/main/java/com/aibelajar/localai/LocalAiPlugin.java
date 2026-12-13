@@ -40,24 +40,24 @@ public class LocalAiPlugin extends Plugin {
     }
     @PluginMethod public void getStatus(PluginCall call) {
         boolean present = false;
-        try { present = getContext().getAssets().open(MODEL_ASSET).close() == null; } catch (Exception ignored) { }
+        try (InputStream stream = getContext().getAssets().open(MODEL_ASSET)) { present = stream != null; } catch (Exception ignored) { }
         JSObject result = status(loaded ? "ready" : (present ? "model-ready" : "model-missing"), present ? "Model tersedia di dalam aplikasi." : "Model belum disertakan dalam paket aplikasi.");
         result.put("available", present); call.resolve(result);
     }
     @PluginMethod public void load(PluginCall call) {
-        getBridge().execute(() -> {
+        new Thread(() -> {
             try {
                 if (!ensureModelCopied()) throw new Exception("File model tidak lengkap.");
                 loaded = nativeLoad(modelFile().getAbsolutePath());
                 if (!loaded) throw new Exception("llama.cpp gagal memuat model. Periksa kompatibilitas GGUF dan memori perangkat.");
                 call.resolve(status("ready", "Qwen3.5 siap digunakan secara lokal."));
             } catch (Exception e) { loaded = false; call.reject(e.getMessage()); }
-        });
+        }).start();
     }
-    @PluginMethod public void unload(PluginCall call) { getBridge().execute(() -> { nativeUnload(); loaded = false; call.resolve(); }); }
+    @PluginMethod public void unload(PluginCall call) { new Thread(() -> { nativeUnload(); loaded = false; call.resolve(); }).start(); }
     @PluginMethod public void generate(PluginCall call) {
         if (!loaded) { call.reject("Model belum dimuat. Panggil load terlebih dahulu."); return; }
-        getBridge().execute(() -> {
+        new Thread(() -> {
             try {
                 String question = call.getString("prompt", "");
                 String system = call.getString("systemPrompt", "");
@@ -74,6 +74,6 @@ public class LocalAiPlugin extends Plugin {
                 if (answer == null || answer.trim().isEmpty()) throw new Exception("Model tidak menghasilkan jawaban. Periksa batas konteks atau format prompt.");
                 JSObject result = new JSObject(); result.put("text", answer); result.put("modelId", MODEL_ID); call.resolve(result);
             } catch (Exception e) { call.reject(e.getMessage()); }
-        });
+        }).start();
     }
 }
