@@ -553,7 +553,7 @@ async function getExtractedDocumentSummaries(){
  const db=await openMaterialDatabase();
  return new Promise((resolve,reject)=>{
   const items=[],tx=db.transaction("documents","readonly"),request=tx.objectStore("documents").openCursor();
-  request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const d=cursor.value;items.push({id:d.id,archiveId:d.archiveId,archiveName:d.archiveName,name:d.name,courseName:d.courseName||"",ext:d.ext,size:d.size,chars:d.chars,addedAt:d.addedAt,chunkCount:(d.chunks||[]).length,studyProgress:d.studyProgress||0,quizAttempts:d.quizAttempts||0,bestScore:d.bestScore,examAttempts:d.examAttempts||0,bestExamScore:d.bestExamScore});cursor.continue();};
+  request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const d=cursor.value;items.push({id:d.id,archiveId:d.archiveId,archiveName:d.archiveName,name:d.name,courseName:d.courseName||"",lecturerName:d.lecturerName||"",weekName:d.weekName||"",ext:d.ext,size:d.size,chars:d.chars,addedAt:d.addedAt,chunkCount:(d.chunks||[]).length,studyProgress:d.studyProgress||0,quizAttempts:d.quizAttempts||0,bestScore:d.bestScore,examAttempts:d.examAttempts||0,bestExamScore:d.bestExamScore});cursor.continue();};
   tx.oncomplete=()=>{db.close();resolve(items);};tx.onerror=()=>{db.close();reject(tx.error||new Error("Gagal membaca dokumen."));};
  });
 }
@@ -561,13 +561,13 @@ async function processMaterialArchive(id){
  const archives=await readMaterialArchives(),archive=archives.find(item=>item.id===id);
  if(!archive||!archive.file)throw new Error("File materi tidak ditemukan di penyimpanan lokal.");
  await updateArchiveRecord(id,{status:"processing",error:""});
- let done=0,skipped=0;
+ let done=0,skipped=0,failed=0;
  const saveDoc=async(name,ext,size,text,courseName,lecturerName='',weekName='')=>{
   const cleaned=cleanExtractedText(text,ext);
   if(cleaned.length<30){skipped++;return;}
   const docId=id+"::"+name;
   const chunks=splitIntoChunks(cleaned).map((chunk,index)=>({id:docId+"::"+index,index,text:chunk.text,start:chunk.start,end:chunk.end,section:guessSection(cleaned,chunk.start)}));
-  await saveExtractedDocument({id:docId,archiveId:id,archiveName:archive.name,name,courseName,size,ext,addedAt:Date.now(),text:cleaned,chars:cleaned.length,chunks,studyProgress:0,quizAttempts:0,examAttempts:0});
+  await saveExtractedDocument({id:docId,archiveId:id,archiveName:archive.name,name,courseName,lecturerName,weekName,size,ext,addedAt:Date.now(),text:cleaned,chars:cleaned.length,chunks,studyProgress:0,quizAttempts:0,examAttempts:0});
   done++;
  };
  const ext=getExt(archive.name);
@@ -578,15 +578,19 @@ async function processMaterialArchive(id){
  }else if(ext==="zip"){
   const entries=await readZipEntries(await archive.file.arrayBuffer()),documents=entries.filter(entry=>ALLOWED_DOC_EXTENSIONS.includes(getExt(entry.name))).sort((a,b)=>naturalSort(a.name,b.name));
   if(!documents.length)throw new Error("ZIP tidak berisi dokumen yang didukung.");
-  for(const entry of documents){
-   const text=await extractDocumentText(entry);
-   const hierarchy=getArchiveHierarchy({name:entry.name,archiveName:archive.name});
-   await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,hierarchy.courseName,hierarchy.lecturerName,hierarchy.weekName);
+  for(let index=0;index<documents.length;index++){
+   const entry=documents[index],feedback=document.querySelector("#uploadFeedback");
+   if(feedback)feedback.textContent="Membaca isi ZIP: dokumen "+(index+1)+" dari "+documents.length+" ("+entry.name+")";
+   try{
+    const text=await extractDocumentText(entry);
+    const hierarchy=getArchiveHierarchy({name:entry.name,archiveName:archive.name});
+    await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,hierarchy.courseName,hierarchy.lecturerName,hierarchy.weekName);
+   }catch(error){failed++;}
   }
  }else throw new Error("Format file tidak didukung. Gunakan ZIP atau PDF.");
  if(!done)throw new Error("Tidak ada teks yang berhasil dibaca. Periksa file PDF atau isi ZIP, lalu coba lagi.");
- await updateArchiveRecord(id,{status:"processed",processedCount:done,skippedCount:skipped,processedAt:Date.now(),error:""});
- return{done,skipped};
+ await updateArchiveRecord(id,{status:"processed",processedCount:done,skippedCount:skipped,failedCount:failed,processedAt:Date.now(),error:""});
+ return{done,skipped,failed};
 }
 async function handleMaterialFile(file){
  const feedback=document.querySelector("#uploadFeedback");if(!file)return;
