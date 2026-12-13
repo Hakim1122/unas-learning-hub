@@ -4,12 +4,21 @@
 
   const MODEL_ID = "qwen3.5-2b-instruct-q4-k-m";
 
-  function nativePlugin() {
-    return window.Capacitor?.Plugins?.LocalAi || null;
+  async function nativePlugin() {
+    const legacy = window.Capacitor?.Plugins?.LocalAi;
+    if (legacy) return legacy;
+    if (!window.Capacitor?.isNativePlatform?.()) return null;
+    try {
+      const bridge = await import("./vendor/local-ai-plugin.mjs");
+      return bridge.LocalAi || window.AIBelajarLocalAIPlugin?.LocalAi || null;
+    } catch (error) {
+      console.error("AI BELAJAR: plugin bridge gagal dimuat", error);
+      return null;
+    }
   }
 
   async function getStatus() {
-    const plugin = nativePlugin();
+    const plugin = await nativePlugin();
     if (!plugin || typeof plugin.getStatus !== "function") {
       return {
         available: false,
