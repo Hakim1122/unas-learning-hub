@@ -73,6 +73,25 @@ jobs:
           cp android/llama.cpp/LICENSE "$LICENSE_DIR/llama.cpp-MIT.txt"
           printf '%s\n' 'Qwen3.5-2B GGUF Q4_K_M; source repository gguf/Qwen3.5-2B-GGUF; revision 19bb3a8fe3d2976d563e3c61e69c75e61806f2bc; SHA-256 9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d; upstream model license Apache-2.0.' > "$LICENSE_DIR/Qwen3.5-2B-NOTICE.txt"
 
+      - name: Smoke test Qwen3.5 with llama.cpp on Linux
+        run: |
+          cmake -S android/llama.cpp -B /tmp/llama-qwen-smoke \\
+            -DGGML_NATIVE=OFF -DGGML_OPENMP=ON \\
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=ON -DLLAMA_BUILD_SERVER=OFF
+          cmake --build /tmp/llama-qwen-smoke --target llama-cli -j2
+          MODEL=packages/capacitor-local-ai/android/src/main/assets/models/Qwen3.5-2B-Q4_K_M.gguf
+          /tmp/llama-qwen-smoke/bin/llama-cli \\
+            --model "$MODEL" \\
+            --conversation \\
+            --prompt 'Jawab dalam bahasa Indonesia. Berapa hasil 17 dikali 3? Jelaskan singkat.' \\
+            --n-predict 48 \\
+            --ctx-size 1024 \\
+            --temp 0.2 \\
+            --simple-io \\
+            > /tmp/qwen-smoke-output.txt 2>&1
+          cat /tmp/qwen-smoke-output.txt
+          grep -Eiq '51|lima puluh satu' /tmp/qwen-smoke-output.txt
+
       - name: Generate Android icons
         run: npx capacitor-assets generate --android
 
