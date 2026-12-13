@@ -1,4 +1,4 @@
-import { cpSync, copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +22,15 @@ for (const destination of destinations) {
     mkdirSync(resolve(destination, folder), { recursive: true });
   }
 }
+
+// Bundle the Capacitor plugin bridge for the app's static (no-bundler) frontend.
+copy("@capacitor/core/dist", "capacitor-core");
+const pluginEntry = resolve(root, "packages/capacitor-local-ai/src/index.js");
+if (!existsSync(pluginEntry)) throw new Error("Entry plugin AI lokal tidak ditemukan.");
+const pluginBridge = readFileSync(pluginEntry, "utf8")
+  .replace("from '@capacitor/core'", "from './capacitor-core/index.js'")
+  .replace("export const LocalAi = registerPlugin('LocalAi');", "const LocalAi = registerPlugin('LocalAi');\\nwindow.AIBelajarLocalAIPlugin = { LocalAi };\\nexport { LocalAi };");
+for (const destination of destinations) writeFileSync(resolve(destination, "local-ai-plugin.mjs"), pluginBridge);
 
 copy("tesseract.js/dist/tesseract.esm.min.js", "tesseract/tesseract.esm.min.js");
 copy("tesseract.js/dist/tesseract.min.js", "tesseract/tesseract.min.js");
