@@ -203,7 +203,7 @@ function renderActiveChat(){
  chat.messages.forEach(message=>{
   const row=document.createElement('div');row.className='chat-message-row '+(message.role==='user'?'from-user':'from-system');
   const avatar=document.createElement('div');avatar.className='message-avatar '+(message.role==='user'?'user-avatar':'assistant-avatar');avatar.textContent=message.role==='user'?'K':'✳';
-  const body=document.createElement('div');body.className='chat-message-body';const label=document.createElement('small');label.className='message-label';label.textContent=message.role==='user'?'KAMU':'STATUS SISTEM';
+  const body=document.createElement('div');body.className='chat-message-body';const label=document.createElement('small');label.className='message-label';label.textContent=message.role==='user'?'KAMU':'PENCARIAN MATERI / STATUS SISTEM';
   const bubble=document.createElement('div');bubble.className='chat-message-bubble '+(message.role==='user'?'user-message':'system-message');bubble.textContent=message.content;
   body.append(label,bubble);row.append(avatar,body);thread.appendChild(row);
  });thread.scrollTop=thread.scrollHeight;
@@ -212,11 +212,21 @@ function startNewChat(){
  const chat={id:makeChatId(),title:'Percakapan baru',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
  chatConversations.unshift(chat);activeChatId=chat.id;document.querySelector('.chat-workspace')?.classList.remove('show-mobile-history');persistChatConversations();renderChatHistory();renderActiveChat();document.querySelector('#chatInput')?.focus();
 }
-function submitLocalChatMessage(message){
+async function submitLocalChatMessage(message){
  if(!activeConversation())startNewChat();const chat=activeConversation();
  chat.messages.push({role:'user',content:message,createdAt:Date.now()});
  if(chat.title==='Percakapan baru')chat.title=message.length>35?message.slice(0,35)+'…':message;
- chat.messages.push({role:'system',content:'Pesan tersimpan. Local AI belum dipasang, jadi belum ada jawaban yang dihasilkan. Setelah kita memilih dan memasang model AI bersama, percakapan ini dapat dilanjutkan dengan jawaban berdasarkan materi yang kamu unggah.',createdAt:Date.now()});
+ let status='Pesan tersimpan. Local AI belum dipasang, jadi belum ada jawaban yang dihasilkan.';
+ try{
+  const docs=await getExtractedDocuments(),terms=message.toLowerCase().split(/[^a-z0-9À-ÿ]+/).filter(w=>w.length>2&&!['yang','dan','dari','untuk','apa','bagaimana','jelaskan','tolong','saya','materi','dengan','pada','ini','itu'].includes(w));
+  const matches=[];
+  docs.forEach(doc=>(doc.chunks||[]).forEach(chunk=>{const body=chunk.text.toLowerCase();const score=terms.reduce((n,term)=>n+(body.includes(term)?1:0),0);if(score>0)matches.push({doc,chunk,score});}));
+  matches.sort((a,b)=>b.score-a.score);
+  if(matches.length){status+='\n\nPENCARIAN MATERI LOKAL — bukan jawaban AI. Berikut potongan dokumen yang cocok:';matches.slice(0,3).forEach((hit,i)=>{status+='\n\n['+(i+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\n'+hit.chunk.text.slice(0,700);});status+='\n\nGunakan potongan dan sumber ini untuk membaca dokumen aslinya. Setelah Local AI dipasang, hasil pencarian dapat dipakai sebagai konteks jawaban.';}
+  else if(docs.length)status+='\n\nBelum ditemukan potongan materi yang cocok dengan kata kunci pertanyaan ini.';
+  else status+='\n\nBelum ada dokumen yang berhasil diproses di Materi Saya.';
+ }catch(error){status+='\n\nPencarian materi lokal belum tersedia: '+error.message;}
+ chat.messages.push({role:'system',content:status,createdAt:Date.now()});
  chat.updatedAt=Date.now();persistChatConversations();renderChatHistory();renderActiveChat();
 }
 const chatForm=document.querySelector('#chatForm');const chatInput=document.querySelector('#chatInput');
