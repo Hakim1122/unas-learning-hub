@@ -316,7 +316,9 @@ const ZIP_LIMITS={files:1500,total:209715200,file:83886080,ratio:200};
 const ALLOWED_DOC_EXTENSIONS=["pdf","docx","pptx","txt","md","csv","html","htm","json","xml","rtf"];
 function bytesToText(bytes){return new TextDecoder("utf-8",{fatal:false}).decode(bytes);}
 function bytesToLatin1(bytes){return new TextDecoder("latin1").decode(bytes);}
-async function unpackZipEntry(entry){const data=entry.method===0?entry.data:await inflateBytes(entry.data,"deflate-raw");if(data.length!==entry.uncompressed)throw new Error("Ukuran hasil ekstraksi tidak cocok: "+entry.name);return data;}
+const CRC32_TABLE=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);table[n]=c>>>0;}return table;})();
+function calculateCrc32(bytes){let crc=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)crc=CRC32_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0;}
+async function unpackZipEntry(entry){const data=entry.method===0?entry.data:await inflateBytes(entry.data,"deflate-raw");if(data.length!==entry.uncompressed)throw new Error("Ukuran hasil ekstraksi tidak cocok: "+entry.name);if(typeof entry.crc==="number"&&calculateCrc32(data)!==entry.crc)throw new Error("Pemeriksaan integritas ZIP gagal: "+entry.name);return data;}
 function getExt(name){const m=String(name).toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:"";}
 function safeArchivePath(name){const p=String(name).replace(/\\/g,"/");return !(p.startsWith("/")||/^[a-z]:/i.test(p)||p.split("/").some(x=>x===".."||x==="."));}
 async function inflateBytes(bytes,format){if(typeof DecompressionStream==="undefined")throw new Error("Perangkat belum mendukung dekompresi lokal. Perbarui Android System WebView atau browser.");const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream(format));return new Uint8Array(await new Response(stream).arrayBuffer());}
@@ -330,7 +332,7 @@ async function readZipEntries(input,limits=ZIP_LIMITS){
  const entries=[];let p=centralOffset,total=0;
  for(let n=0;n<count;n++){
   if(p+46>bytes.length||view.getUint32(p,true)!==0x02014b50)throw new Error("Daftar file ZIP rusak.");
-  const flags=view.getUint16(p+8,true),method=view.getUint16(p+10,true),compressed=view.getUint32(p+20,true),uncompressed=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),external=view.getUint32(p+38,true),localOffset=view.getUint32(p+42,true);
+  const flags=view.getUint16(p+8,true),method=view.getUint16(p+10,true),crc=view.getUint32(p+16,true),compressed=view.getUint32(p+20,true),uncompressed=view.getUint32(p+24,true),nameLen=view.getUint16(p+28,true),extraLen=view.getUint16(p+30,true),commentLen=view.getUint16(p+32,true),external=view.getUint32(p+38,true),localOffset=view.getUint32(p+42,true);
   const name=bytesToText(bytes.subarray(p+46,p+46+nameLen));p+=46+nameLen+extraLen+commentLen;
   if(!safeArchivePath(name))throw new Error("ZIP ditolak karena jalur file berbahaya: "+name);
   if(((external>>>16)&0xF000)===0xA000)throw new Error("ZIP berisi symbolic link yang tidak diizinkan.");
@@ -344,7 +346,7 @@ async function readZipEntries(input,limits=ZIP_LIMITS){
   if(localOffset+30>bytes.length||view.getUint32(localOffset,true)!==0x04034b50)throw new Error("Header ZIP rusak: "+name);
   const start=localOffset+30+view.getUint16(localOffset+26,true)+view.getUint16(localOffset+28,true),end=start+compressed;
   if(end>bytes.length)throw new Error("Isi file ZIP terpotong: "+name);
-  entries.push({name,method,compressed,uncompressed,data:bytes.subarray(start,end)});
+  entries.push({name,method,crc,compressed,uncompressed,data:bytes.subarray(start,end)});
  }
  return entries;
 }
