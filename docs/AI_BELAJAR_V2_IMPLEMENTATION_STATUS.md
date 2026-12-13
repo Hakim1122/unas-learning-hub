@@ -2,35 +2,32 @@
 
 Last updated: 2026-12-12
 
-## Implemented on this branch
+## Implemented on the development branch
 
-- Rebranded the application shell as AI BELAJAR and shifted the dashboard copy toward a personal, universal learning workspace.
-- Replaced the previous remote `/api/chat` placeholder with a ChatGPT-style conversation workspace.
-- Added local conversation history, create/select/delete conversation actions, prompt starters, and mobile history access.
-- Conversation data is stored in browser local storage under a versioned AI BELAJAR key.
-- Added a personal materials page with ZIP selection and drag-and-drop.
-- ZIP archives are checked for extension, basic ZIP signature, and a 250 MB size ceiling, then stored in IndexedDB on the current device.
-- Added archive listing and deletion.
-- Kept Local AI explicitly unavailable. Chat messages are saved as notes and are not sent to a remote API or represented as generated answers.
-- Clearly labels uploaded archives as stored but not yet processed.
+- Universal AI BELAJAR workspace identity and responsive chat UI.
+- Local conversation history, create/select/delete conversation actions, prompt starters, and mobile history drawer.
+- Chat no longer calls the old remote `/api/chat` endpoint.
+- Local ZIP archive storage with IndexedDB.
+- ZIP reader for stored and deflate entries, with path traversal/symlink/encryption checks and file-count, per-file, total-expanded-size, and compression-ratio limits.
+- Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
+- Lightweight text-layer extraction for PDFs.
+- Extracted document library, reader, chunking, filename/section metadata, local keyword retrieval, source excerpts in chat, flashcards, and fill-in-the-blank recall practice.
+- Android display name changed to AI BELAJAR while retaining the existing application ID for app-update compatibility.
+- GitHub Actions now builds an APK artifact from the V2 development branch and validates JavaScript syntax before building.
 
-## Not implemented yet
+## Not complete / needs validation
 
-- ZIP extraction and archive safety limits beyond basic file checks.
-- PDF/DOCX/PPTX/TXT parsing, OCR, chunking, page/section metadata, and local search index.
-- Per-document knowledge retrieval and grounded answer citations.
-- Local model selection, model packaging, inference runtime, memory/performance profiling, or APK bundling.
-- Full migration of the legacy UNAS sample course catalogue into a user-created course/material structure.
-- Automated build, device, and regression testing.
+- Scanned PDF OCR and OCR language data are not bundled.
+- Full-fidelity PDF parsing, table/layout preservation, PDF object streams, ZIP64, nested archives, and encrypted archives are not supported.
+- Generated study cards and fill-in-the-blank exercises are source-derived heuristics, not AI-reviewed teaching material.
+- Local AI model/runtime, bundled model weights, offline inference, model memory profiling, and APK-size validation remain for the user and assistant to decide together.
+- No real Android device test has yet been completed in this development session.
+- Multi-user account separation and cloud synchronization are not implemented; data is private to the local app/browser storage.
 
-## Next implementation sequence
+## Next steps
 
-1. Add safe ZIP extraction with traversal protection, file-count and decompressed-size limits, and an import report.
-2. Add document parsers and OCR where required, preserving filenames and page/section locations.
-3. Build a local searchable knowledge index and connect course/topic generation to imported content.
-4. Add learning plans, lessons, flashcards, quizzes, exam simulations, and progress analytics from imported materials.
-5. Work with the user to select the Local AI model/runtime, then integrate it and validate offline inference and APK size/device constraints.
-
-## Important product rule
-
-Do not enable a fake chat response or silently fall back to a remote model. The app must disclose when Local AI is not installed and must distinguish answers grounded in the user's documents from clearly labelled additional knowledge.
+1. Run CI build and repair any build or runtime failures.
+2. Test ZIP extraction and document parsing against representative user archives.
+3. Improve PDF parsing and add offline OCR after selecting an appropriate engine and language pack.
+4. Add editable courses/topics and more robust progress tracking based on imported documents.
+5. Work together on Local AI model/runtime selection and APK bundling.
