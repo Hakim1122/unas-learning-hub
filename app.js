@@ -566,7 +566,7 @@ async function processMaterialArchive(id){
   for(const entry of documents){
    const text=await extractDocumentText(entry);
    const path=entry.name.replace(/\\/g,"/").split("/");
-   const courseName=path.length>1?path[0].replace(/[_-]+/g," ").trim():inferCourseName({name:entry.name,archiveName:archive.name});
+   const courseName=path.length>2?path[path.length-2].replace(/[_-]+/g," ").trim():path.length>1?path[0].replace(/[_-]+/g," ").trim():inferCourseName({name:entry.name,archiveName:archive.name});
    await saveDoc(entry.name,getExt(entry.name),entry.uncompressed,text,courseName);
   }
  }else throw new Error("Format file tidak didukung. Gunakan ZIP atau PDF.");
