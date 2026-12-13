@@ -6,7 +6,8 @@
     "platform": "android",
     "nativeAbi": "arm64-v8a",
     "integration": "capacitor-native-plugin",
-    "status": "planned"
+    "status": "integration-in-progress",
+    "sourceRevision": "ggml-org/llama.cpp@e0f142d5ddc1461ce721644d92af33db23545105"
   },
   "model": {
     "id": "qwen3.5-2b-instruct-q4-k-m",
@@ -16,22 +17,31 @@
     "baseModel": "Qwen/Qwen3.5-2B",
     "license": "Apache-2.0",
     "targetFile": "Qwen3.5-2B-Q4_K_M.gguf",
-    "estimatedFileSizeBytes": 1380000000,
+    "estimatedFileSizeBytes": 1312164352,
     "initialContextTokens": 4096,
     "maxOutputTokens": 900,
     "temperature": 0.3,
     "visionProjectorIncluded": false,
     "notes": [
-      "GGUF is a community conversion of the upstream Qwen model; pin the exact source revision and SHA-256 before packaging.",
+      "GGUF community conversion pinned to gguf/Qwen3.5-2B-GGUF revision 19bb3a8fe3d2976d563e3c61e69c75e61806f2bc; CI verifies exact byte size and SHA-256.",
+      "llama.cpp pinned to commit e0f142d5ddc1461ce721644d92af33db23545105 (b12005).",
       "The first Android release uses text-only inference. Scanned pages and images must be processed by the local OCR pipeline before retrieval.",
       "Actual RAM use depends on context length, KV cache, runtime build and device. A 6 GB RAM device is a target for testing, not a guaranteed compatibility promise."
-    ]
+    ],
+    "ggufRepository": "gguf/Qwen3.5-2B-GGUF",
+    "ggufRevision": "19bb3a8fe3d2976d563e3c61e69c75e61806f2bc",
+    "sha256": "9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d"
   },
   "knowledge": {
     "strategy": "local-rag",
     "primarySource": "user-imported-documents",
     "externalKnowledgeLabel": "Pengetahuan tambahan",
-    "citationFields": ["archiveName", "documentName", "section", "page"],
+    "citationFields": [
+      "archiveName",
+      "documentName",
+      "section",
+      "page"
+    ],
     "retrieval": {
       "initialStrategy": "keyword-hybrid",
       "maxChunks": 4,
