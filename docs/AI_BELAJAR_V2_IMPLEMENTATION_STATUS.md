@@ -4,6 +4,12 @@ Last updated: 2026-12-12
 
 ## Implemented on the development branch
 
+- Import-first learning workflow: course, practice, and exam navigation remains hidden until at least one ZIP/PDF has been successfully processed.
+- Direct PDF upload is supported in addition to ZIP archives; imported files are grouped into user-owned course spaces using archive/folder/file names.
+- Course, practice, and exam views are built only from successfully extracted user documents; no bundled sample course bank is shown in the learning workflow.
+- Editable weekly class schedule with add/edit/delete actions and local persistence.
+- Typography uses a consistent system sans-serif stack across desktop and Android.
+
 - Universal AI BELAJAR workspace identity and responsive chat UI.
 - Local conversation history, create/select/delete conversation actions, prompt starters, and mobile history drawer.
 - Chat no longer calls the old remote `/api/chat` endpoint.
@@ -26,8 +32,15 @@ Last updated: 2026-12-12
 
 ## Next steps
 
-1. Run CI build and repair any build or runtime failures.
-2. Test ZIP extraction and document parsing against representative user archives.
+1. Validate the new ZIP/PDF import-first workflow and schedule editor in CI and on Android.
+2. Test ZIP and direct PDF extraction against representative user files, including scanned PDFs.
 3. Improve PDF parsing and add offline OCR after selecting an appropriate engine and language pack.
-4. Add editable courses/topics and more robust progress tracking based on imported documents.
+4. Improve automatic course naming and document-based learning structure after user testing.
 5. Work together on Local AI model/runtime selection and APK bundling.
+
+
+## Current UX behavior
+
+- A course is grouped by the first folder inside a ZIP when present; otherwise it uses the ZIP filename. A directly uploaded PDF uses its filename. Users can rename uploaded files before import to control the displayed course name.
+- Flashcards, recall exercises, and timed document exams are heuristic/source-derived and remain clearly tied to the imported source; Local AI inference is not yet installed.
+- The class schedule is manually maintained and stored locally on the device.
