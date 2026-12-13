@@ -434,8 +434,8 @@ function renderStats(){
  getExtractedDocuments().then(docs=>{
   const archiveCount=document.querySelector("#dashboardArchiveCount");if(archiveCount)readMaterialArchives().then(files=>archiveCount.textContent=files.length);
   const learned=docs.filter(d=>(d.studyProgress||0)>0).length;
-  const attempts=docs.reduce((n,d)=>n+(d.quizAttempts||0),0);
-  const scores=docs.filter(d=>typeof d.bestScore==="number").map(d=>d.bestScore);
+  const attempts=docs.reduce((n,d)=>n+(d.quizAttempts||0)+(d.examAttempts||0),0);
+  const scores=docs.filter(d=>typeof d.bestScore==="number"||typeof d.bestExamScore==="number").map(d=>Math.max(d.bestScore||0,d.bestExamScore||0));
   const average=scores.length?Math.round(scores.reduce((x,y)=>x+y,0)/scores.length):"—";
   const el=id=>document.querySelector(id);
   if(el("#learnedCount"))el("#learnedCount").textContent=learned;
