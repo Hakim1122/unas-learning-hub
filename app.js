@@ -196,9 +196,10 @@ function renderChatHistory(){
   item.append(open,remove);list.appendChild(item);
  });
 }
+const CHAT_WELCOME_HTML='<div class="chat-welcome"><div class="chat-welcome-icon">✳</div><div class="eyebrow">TEMAN BELAJAR YANG MEMAHAMI MATERIMU</div><h1>Apa yang ingin<br><em>kamu pelajari?</em></h1><p>Mulai dengan menulis pertanyaan atau tujuan belajarmu. Nantinya AI akan menjelaskan berdasarkan dokumen yang kamu unggah, lengkap dengan sumber halaman atau bagian.</p><div class="chat-suggestions"><button type="button" data-chat-prompt="Jelaskan materi ini dari dasar dengan contoh bertahap.">Jelaskan materi dari dasar <span>↗</span></button><button type="button" data-chat-prompt="Bantu saya memahami dan menyelesaikan soal ini langkah demi langkah.">Bahas soal langkah demi langkah <span>↗</span></button><button type="button" data-chat-prompt="Buatkan rangkuman dan latihan soal dari materi yang saya pelajari.">Buat rangkuman dan latihan <span>↗</span></button><button type="button" data-chat-prompt="Uji pemahaman saya dengan pertanyaan satu per satu.">Uji pemahaman saya <span>↗</span></button></div></div>';
 function renderActiveChat(){
  const thread=document.querySelector('#chatMessages');if(!thread)return;const chat=activeConversation();thread.innerHTML='';
- if(!chat||!chat.messages.length){thread.innerHTML=document.querySelector('#chatWelcome')?.outerHTML||'';return;}
+ if(!chat||!chat.messages.length){thread.innerHTML=CHAT_WELCOME_HTML;thread.querySelectorAll('[data-chat-prompt]').forEach(button=>button.addEventListener('click',()=>{chatInput.value=button.dataset.chatPrompt;chatInput.focus();}));return;}
  chat.messages.forEach(message=>{
   const row=document.createElement('div');row.className='chat-message-row '+(message.role==='user'?'from-user':'from-system');
   const avatar=document.createElement('div');avatar.className='message-avatar '+(message.role==='user'?'user-avatar':'assistant-avatar');avatar.textContent=message.role==='user'?'K':'✳';
