@@ -216,6 +216,7 @@ async function submitLocalChatMessage(message){
  if(!activeConversation())startNewChat();const chat=activeConversation();
  chat.messages.push({role:'user',content:message,createdAt:Date.now()});
  if(chat.title==='Percakapan baru')chat.title=message.length>35?message.slice(0,35)+'…':message;
+ chat.updatedAt=Date.now();persistChatConversations();renderChatHistory();renderActiveChat();
  let status='Pesan tersimpan. Local AI belum dipasang, jadi belum ada jawaban yang dihasilkan.';
  try{
   const docs=await getExtractedDocuments(),terms=message.toLowerCase().split(/[^a-z0-9À-ÿ]+/).filter(w=>w.length>2&&!['yang','dan','dari','untuk','apa','bagaimana','jelaskan','tolong','saya','materi','dengan','pada','ini','itu'].includes(w));
