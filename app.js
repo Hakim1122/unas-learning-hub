@@ -762,7 +762,7 @@ async function refreshStudyWorkspace(){
   const docs=await getExtractedDocumentSummaries();hasImportedStudyMaterials=docs.length>0;
   document.body.classList.toggle("has-imported-materials",hasImportedStudyMaterials);
   document.querySelectorAll('.nav-link[data-page="courses"],.nav-link[data-page="practice"],.nav-link[data-page="exam"]').forEach(link=>link.hidden=!hasImportedStudyMaterials);
-  const heading=document.querySelector("#page-dashboard .section-heading h2");if(heading)heading.textContent=hasImportedStudyMaterials?"Mata kuliah dari materi kamu":"Materi yang kamu unggah";
+  const heading=document.querySelector("#page-dashboard .section-heading h2");if(heading)heading.textContent=hasImportedStudyMaterials?"Ruang belajar dari materi kamu":"Materi yang kamu unggah";
   renderCourses();await renderPractice();await renderExamOptions();renderStats();
   if(!hasImportedStudyMaterials&&["courses","practice","exam","course-detail"].includes(document.querySelector(".page.active")?.id?.replace("page-","")))showPage("materials");
  }catch(error){console.warn("Workspace material status",error);}
@@ -771,7 +771,7 @@ function showPage(id){
  if(["courses","practice","exam","course-detail"].includes(id)&&!hasImportedStudyMaterials){id="materials";}
  document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id==="page-"+id));
  document.querySelectorAll(".nav-link").forEach(button=>button.classList.toggle("active",button.dataset.page===id));
- const labels={dashboard:"Dashboard",materials:"Materi Saya",courses:"Mata Kuliah",practice:"Latihan Soal",exam:"Simulasi Ujian",progress:"Progres Belajar",schedule:"Jadwal Kuliah",tutor:"AI Tutor","course-detail":"Detail Mata Kuliah"};
+ const labels={dashboard:"Dashboard",materials:"Materi Saya",courses:"Ruang Belajar",practice:"Latihan Soal",exam:"Simulasi Ujian",progress:"Progres Belajar",schedule:"Jadwal Kuliah",tutor:"AI Tutor","course-detail":"Detail Mata Kuliah"};
  const crumb=document.querySelector("#pageCrumb");if(crumb)crumb.textContent=labels[id]||"Belajar";
  document.querySelector("#sidebar")?.classList.remove("open");
  if(id==="progress")renderProgress();
