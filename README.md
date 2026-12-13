@@ -17,7 +17,7 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - PDF.js-based PDF text extraction with page numbers and local OCR fallback for scanned pages.
 - Offline Tesseract OCR bundled with Indonesian and English language data for scanned PDFs and PNG/JPG/JPEG/WEBP/BMP images.
 - Local document chunks, source filenames/sections, and keyword search.
-- Reader, source-derived flashcards, and fill-in-the-blank recall exercises.
+- Reader, source-derived flashcards, scored recall exercises, timed document-based exam simulations, and progress analytics.
 - Chat can surface matching local document excerpts while clearly stating that no AI answer was generated.
 - No remote AI endpoint is used by the chat.
 - Android app display name is AI BELAJAR; existing application ID is retained to support updates over the previous app.
