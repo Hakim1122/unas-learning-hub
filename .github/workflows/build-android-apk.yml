@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/ai-belajar-v2-foundation]
     paths:
       - 'index.html'
       - 'style.css'
@@ -64,16 +64,17 @@ jobs:
       - name: Prepare APK for download
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/unas-learning-hub-android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/ai-belajar-android.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: unas-learning-hub-android-apk
-          path: dist/unas-learning-hub-android.apk
+          name: ai-belajar-android-apk
+          path: dist/ai-belajar-android.apk
           if-no-files-found: error
 
       - name: Publish latest Android APK
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
