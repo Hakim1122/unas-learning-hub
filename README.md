@@ -34,7 +34,7 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - ZIP64, encrypted ZIPs, unsupported compression methods, and nested archives are not supported.
 - Flashcards and recall prompts are mechanical transformations of extracted text, not pedagogically reviewed AI-generated content.
 - The Qwen model has passed a Linux-host inference smoke test. Android device inference, memory use, installation, and real-world response quality still require physical-device validation.
-- The current V2 APK is a development build, not a stable release. Some import, OCR, retrieval, and AI flows still require end-to-end testing.
+- The newest APK is a development build, not a stable release. Some import, OCR, retrieval, and AI flows still require end-to-end testing.
 - Data is local to the app/browser installation. There is no account sign-in or cross-device sync yet.
 - A real device test is still required for Android WebView ZIP decompression, direct PDF parsing/OCR, storage quota, schedule persistence, and performance on large archives.
 
@@ -55,7 +55,6 @@ Then open `http://localhost:4173`. The preparation step copies PDF.js, Tesseract
 
 Capacitor application ID remains `com.hakim.unaslearninghub` so an updated build can replace the previously installed app. The displayed app name is AI BELAJAR.
 
-
 ## Bundled third-party engines
 
 - Tesseract.js 7 and its Tesseract.js Core WebAssembly runtime are packaged locally for OCR.
@@ -65,11 +64,11 @@ Capacitor application ID remains `com.hakim.unaslearninghub` so an updated build
 
 ## Download Android APK
 
-| Versi | Status | Unduh |
+| Pilihan unduhan | Keterangan | Unduh |
 |---|---|---|
-| **AI BELAJAR V2 (Development Build #109)** | Terbaru · Qwen3.5 2B lokal | [**Download APK**](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953/artifacts/16662228526) |
-| Versi Android sebelumnya | Rilis sebelumnya | [Download APK](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.apk) |
+| **APK terbaru** | Model Qwen3.5 2B sudah disertakan · Build pengembangan | [**Download APK terbaru**](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953/artifacts/16662228526) |
+| APK sebelumnya | Rilis Android sebelumnya | [Download APK sebelumnya](https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.apk) |
 
-**Catatan V2:** Artifact GitHub berisi APK yang dibangun bersama model Qwen3.5 2B. Ukuran unduhan sekitar 1,32 GB. Unduhan artifact GitHub memerlukan login GitHub dan tersedia sampai **13 Maret 2027**. Ini masih build pengembangan; uji instalasi dan performa pada perangkat Android fisik belum selesai.
+**Catatan APK terbaru:** Ukuran unduhan sekitar 1,32 GB. Unduhan artifact GitHub memerlukan login GitHub dan tersedia sampai **13 Maret 2027**. Ini masih build pengembangan; uji instalasi dan performa pada perangkat Android fisik belum selesai.
 
-Untuk melihat detail build V2, buka [GitHub Actions #109](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953).
+Untuk melihat detail proses build, buka [GitHub Actions #109](https://github.com/Hakim1122/unas-learning-hub/actions/runs/49081872953).
