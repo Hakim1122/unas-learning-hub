@@ -474,7 +474,7 @@ document.querySelector("#documentSearch")?.addEventListener("input",event=>rende
 
 // Dashboard and progress now reflect the user's imported learning documents.
 function renderStats(){
- getExtractedDocuments().then(docs=>{
+ getExtractedDocumentSummaries().then(docs=>{
   const archiveCount=document.querySelector("#dashboardArchiveCount");if(archiveCount)readMaterialArchives().then(files=>archiveCount.textContent=files.length);
   const learned=docs.filter(d=>(d.studyProgress||0)>0).length;
   const attempts=docs.reduce((n,d)=>n+(d.quizAttempts||0)+(d.examAttempts||0),0);
@@ -492,7 +492,7 @@ function renderStats(){
 }
 function renderProgress(){
  const el=document.querySelector("#progressDetails");if(!el)return;
- getExtractedDocuments().then(docs=>{
+ getExtractedDocumentSummaries().then(docs=>{
   el.innerHTML="";
   const heading=document.createElement("h3");heading.textContent="Progres materi pribadi";
   const intro=document.createElement("p");intro.className="study-intro";intro.textContent="Ringkasan ini dihitung dari dokumen yang kamu impor dan sesi latihan yang kamu kerjakan.";
