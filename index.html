@@ -125,16 +125,16 @@
             <div class="chat-history-top"><div><div class="eyebrow">RUANG DISKUSI</div><h2>Percakapan</h2></div><button type="button" class="new-chat-button" id="newChatButton" aria-label="Percakapan baru">＋</button></div>
             <button type="button" class="new-chat-wide" id="newChatWide">＋ Percakapan baru</button>
             <div class="chat-history-list" id="chatHistoryList" aria-label="Daftar percakapan"></div>
-            <div class="chat-history-foot"><span class="local-status-dot"></span><div><b>Mode persiapan</b><small>Model AI belum dipasang</small></div></div>
+            <div class="chat-history-foot"><span class="local-status-dot"></span><div><b>Model utama dipilih</b><small>Qwen3.5 2B · tahap integrasi</small></div></div>
           </aside>
           <section class="chat-main">
-            <header class="chat-main-header"><div class="chat-assistant-mark">✳</div><div class="chat-title-wrap"><b>AI BELAJAR</b><small>Asisten belajar pribadimu</small></div><button type="button" class="mobile-history-button" id="mobileHistoryToggle" aria-label="Buka riwayat percakapan">☷</button><span class="model-status"><i></i> AI belum tersedia</span></header>
+            <header class="chat-main-header"><div class="chat-assistant-mark">✳</div><div class="chat-title-wrap"><b>AI BELAJAR</b><small>Asisten belajar pribadimu</small></div><button type="button" class="mobile-history-button" id="mobileHistoryToggle" aria-label="Buka riwayat percakapan">☷</button><span class="model-status"><i></i> Runtime sedang disiapkan</span></header>
             <div class="chat-context-strip"><span>SUMBER JAWABAN</span><b>Materi milikmu akan diprioritaskan</b><small>Pengetahuan tambahan akan diberi label terpisah.</small></div>
             <div class="chat-thread" id="chatMessages" aria-live="polite">
               <div class="chat-welcome" id="chatWelcome"><div class="chat-welcome-icon">✳</div><div class="eyebrow">TEMAN BELAJAR YANG MEMAHAMI MATERIMU</div><h1>Apa yang ingin<br><em>kamu pelajari?</em></h1><p>Mulai dengan menulis pertanyaan atau tujuan belajarmu. Nantinya AI akan menjelaskan berdasarkan dokumen yang kamu unggah, lengkap dengan sumber halaman atau bagian.</p><div class="chat-suggestions"><button type="button" data-chat-prompt="Jelaskan materi ini dari dasar dengan contoh bertahap.">Jelaskan materi dari dasar <span>↗</span></button><button type="button" data-chat-prompt="Bantu saya memahami dan menyelesaikan soal ini langkah demi langkah.">Bahas soal langkah demi langkah <span>↗</span></button><button type="button" data-chat-prompt="Buatkan rangkuman dan latihan soal dari materi yang saya pelajari.">Buat rangkuman dan latihan <span>↗</span></button><button type="button" data-chat-prompt="Uji pemahaman saya dengan pertanyaan satu per satu.">Uji pemahaman saya <span>↗</span></button></div></div>
             </div>
             <div class="chat-composer-wrap"><form id="chatForm" class="chat-composer"><textarea id="chatInput" rows="1" maxlength="4000" placeholder="Tanyakan sesuatu tentang materi belajarmu..." aria-label="Tulis pesan" required></textarea><button type="submit" id="chatSendButton" aria-label="Simpan pesan">↑</button></form><div class="chat-composer-meta"><span>Enter untuk mengirim · Shift + Enter untuk baris baru</span><span>Pesan disimpan di perangkat ini</span></div></div>
-            <div class="chat-unavailable-note"><span>ⓘ</span><p><b>AI belum aktif.</b> Pesanmu akan tersimpan sebagai catatan, tetapi belum dijawab sampai kita memasang Local AI bersama.</p></div>
+            <div class="chat-unavailable-note"><span>ⓘ</span><p><b>Model Qwen3.5 2B telah dipilih.</b> Runtime Android sedang disiapkan. Untuk sementara, pencarian materi lokal tetap tersedia dan tidak akan disamarkan sebagai jawaban AI.</p></div>
           </section>
         </div>
       </section>
@@ -143,6 +143,7 @@
   </div>
   <script src="content.js"></script>
   <script src="vendor/tesseract/tesseract.min.js"></script>
+  <script src="local-ai.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
