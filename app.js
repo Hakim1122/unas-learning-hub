@@ -234,13 +234,13 @@ async function updateLocalAIStatus(){
  }else if(status?.available){
   if(label)label.textContent="Model lokal tersedia";
   if(side)side.textContent="Model siap dimuat saat dibutuhkan";
-  if(note)note.textContent="Mesin AI lokal tersedia. Model akan dimuat saat kamu mulai bertanya.";
+  if(note)note.textContent="Mesin AI lokal tersedia. Model akan dimuat saat kamu mulai bertanya."+(status.message?" Detail: "+status.message:"");
  }else{
   const isNative=Boolean(window.Capacitor?.isNativePlatform?.());
   if(label)label.textContent=isNative?"Runtime AI belum tersedia":"Runtime desktop belum tersedia";
   if(side)side.textContent=isNative?"Qwen3.5 2B · periksa plugin Android":"Qwen3.5 2B · runtime Windows belum dibuat";
   if(note)note.textContent=isNative
-   ?"Aplikasi Android belum dapat mengakses mesin Qwen lokal. Periksa pemasangan plugin native dan file model di dalam APK. Pencarian materi lokal tetap tersedia, tetapi bukan jawaban AI."
+   ?"Aplikasi Android belum dapat mengakses mesin Qwen lokal. "+(status?.message||"Periksa pemasangan plugin native dan file model di dalam APK.")+" Pencarian materi lokal tetap tersedia, tetapi bukan jawaban AI."
    :"Kamu sedang menjalankan versi web desktop. Runtime Qwen3.5 2B saat ini baru diintegrasikan melalui plugin native Android, sehingga AI lokal belum bisa berjalan di browser Windows. Pencarian materi tetap lokal dan bukan jawaban AI.";
  }
  return status;
@@ -289,6 +289,7 @@ async function submitLocalChatMessage(message){
   }
  }catch(error){
   status='AI lokal belum dapat menjawab: '+(error?.message||error);
+  await updateLocalAIStatus();
   try{
    const matches=await searchLocalMaterialChunks(message,4);
    if(matches.length){status+='\n\nHasil pencarian lokal (bukan jawaban AI):';matches.forEach((hit,index)=>{status+='\n\n['+(index+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\n'+hit.chunk.text.slice(0,700);});}
