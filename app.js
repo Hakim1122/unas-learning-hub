@@ -539,7 +539,7 @@ function getArchiveHierarchy(doc){
  if(folders.length>=3){courseName=folders[0].replace(/[_-]+/g," ").trim();lecturerName=folders[1].replace(/[_-]+/g," ").trim();weekName=folders[2].replace(/[_-]+/g," ").trim();}
  else if(folders.length===2){lecturerName=folders[0].replace(/[_-]+/g," ").trim();weekName=folders[1].replace(/[_-]+/g," ").trim();}
  else if(folders.length===1){lecturerName=folders[0].replace(/[_-]+/g," ").trim();}
- return{courseName:doc.courseName||courseName,lecturerName:doc.lecturerName||lecturerName,weekName:doc.weekName||weekName};
+ return{courseName:folders.length?courseName:(doc.courseName||courseName),lecturerName:doc.lecturerName||lecturerName,weekName:doc.weekName||weekName};
 }
 function inferCourseName(doc){return getArchiveHierarchy(doc).courseName;}
 function courseKey(name){return String(name).trim().toLocaleLowerCase("id-ID");}
