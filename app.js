@@ -285,6 +285,11 @@ async function renderMaterialArchives(){
   });
  }catch(error){list.innerHTML='<div class="materials-empty">Penyimpanan lokal belum dapat dibuka: '+escapeChatText(error.message)+"</div>";}
 }
+async function saveMaterialArchive(file){
+ const id=makeChatId(),db=await openMaterialDatabase();
+ await new Promise((resolve,reject)=>{const tx=db.transaction(MATERIAL_STORE_NAME,"readwrite");tx.objectStore(MATERIAL_STORE_NAME).put({id,name:file.name,size:file.size,type:file.type,addedAt:Date.now(),file,status:"stored"});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error("File gagal disimpan."));};tx.onabort=()=>{db.close();reject(tx.error||new Error("Penyimpanan dibatalkan."));};});
+ return id;
+}
 async function handleMaterialFile(file){
  const feedback=document.querySelector("#uploadFeedback");if(!file)return;
  const fail=message=>{feedback.textContent=message;feedback.className="upload-feedback error";};
@@ -582,22 +587,20 @@ async function handleMaterialFile(file){
   if(ext==="pdf"&&!(header[0]===0x25&&header[1]===0x50&&header[2]===0x44&&header[3]===0x46)){fail("File tidak memiliki header PDF yang valid.");return;}
   if(ext==="zip"&&!(header[0]===0x50&&header[1]===0x4b)){fail("File tidak memiliki header ZIP yang valid.");return;}
   if(navigator.storage?.persist)await navigator.storage.persist();
-  const id=makeChatId();await saveMaterialArchive(file);
-  const saved=(await readMaterialArchives()).find(item=>item.name===file.name&&item.size===file.size&&item.addedAt>Date.now()-5000);
-  if(!saved)throw new Error("File gagal ditemukan setelah disimpan.");
+  const id=await saveMaterialArchive(file);
   feedback.textContent="File tersimpan. Sedang membaca "+(ext==="pdf"?"PDF":"isi ZIP")+" secara lokal...";
   feedback.className="upload-feedback";
   try{
-   const result=await processMaterialArchive(saved.id);
+   const result=await processMaterialArchive(id);
    feedback.textContent="Berhasil. "+result.done+" dokumen siap dipelajari"+(result.skipped?" · "+result.skipped+" file kosong dilewati":"")+". Menu Mata Kuliah, Latihan, dan Simulasi Ujian sekarang tersedia.";
    feedback.className="upload-feedback success";
   }catch(error){
-   await updateArchiveRecord(saved.id,{status:"error",error:error.message});
+   await updateArchiveRecord(id,{status:"error",error:error.message});
    feedback.textContent="File tersimpan, tetapi belum dapat diproses: "+error.message;
    feedback.className="upload-feedback error";
   }
   const input=document.querySelector("#zipFileInput");if(input)input.value="";
-  await renderMaterialArchives();await refreshStudyWorkspace();
+  await renderMaterialArchives();
  }catch(error){fail("Gagal menyimpan atau membaca file: "+error.message);}
 }
 async function renderMaterialArchives(){
@@ -666,8 +669,14 @@ async function renderExamOptions(){
  if(!group){content.innerHTML='<div class="materials-empty">Simulasi ujian akan tersedia setelah ZIP atau PDF berhasil diproses.</div>';return;}
  group.docs.forEach(doc=>{const card=document.createElement("article");card.className="processed-document-card";const info=document.createElement("div");info.className="processed-document-info";const name=document.createElement("b");name.textContent=doc.name;const meta=document.createElement("small");meta.textContent=doc.chunkCount+" bagian materi · simulasi bersumber dari dokumen ini";info.append(name,meta);const button=document.createElement("button");button.type="button";button.className="study-action";button.textContent="Mulai simulasi";button.addEventListener("click",async()=>{await openDocumentStudy(doc.id);const examButton=[...document.querySelectorAll("#documentStudy button")].find(el=>el.textContent.includes("Mulai simulasi ujian"));if(examButton)examButton.click();});card.append(info,button);content.append(card);});
 }
-function renderPractice(){renderPracticeFromMaterials();}
-async function renderPracticeFromMaterials(){await renderPractice();}
+async function renderPractice(){
+ const docs=await getExtractedDocumentSummaries(),groups=groupStudyCourses(docs),select=document.querySelector("#practiceCourse"),content=document.querySelector("#practiceContent");if(!select||!content)return;
+ const current=select.value;select.innerHTML=groups.map(g=>'<option value="'+escapeStudyHtml(g.id)+'">'+escapeStudyHtml(g.name)+'</option>').join("");
+ if(current&&groups.some(g=>g.id===current))select.value=current;
+ const group=groups.find(g=>g.id===select.value)||groups[0];content.innerHTML="";
+ if(!group){content.innerHTML='<div class="materials-empty">Latihan akan tersedia setelah ZIP atau PDF berhasil diproses.</div>';return;}
+ group.docs.forEach(doc=>{const card=document.createElement("article");card.className="processed-document-card";const info=document.createElement("div");info.className="processed-document-info";const name=document.createElement("b");name.textContent=doc.name;const meta=document.createElement("small");meta.textContent=doc.chunkCount+" bagian materi · latihan dibuat dari isi dokumen";info.append(name,meta);const button=document.createElement("button");button.type="button";button.className="study-action";button.textContent="Buka latihan";button.addEventListener("click",()=>openDocumentStudy(doc.id));card.append(info,button);content.append(card);});
+}
 function startExam(){renderExamOptions();}
 async function refreshStudyWorkspace(){
  try{
@@ -739,9 +748,7 @@ function initScheduleEditor(){
  });
  document.querySelector("#scheduleCancelEdit")?.addEventListener("click",resetScheduleForm);
 }
-document.querySelector("#practiceCourse")?.addEventListener("change",renderPractice);
 document.querySelector("#examCourse")?.addEventListener("change",renderExamOptions);
-document.querySelector("#startExam")?.addEventListener("click",startExam);
 initScheduleEditor();
 refreshStudyWorkspace();
 renderSchedule();
