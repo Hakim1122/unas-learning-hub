@@ -166,29 +166,62 @@ document.addEventListener("keydown",event=>{
 });
 const opts=courses.map(c=>`<option value="${c.id}">${c.name}</option>`).join("");document.querySelector("#practiceCourse").innerHTML=opts;document.querySelector("#examCourse").innerHTML=opts;document.querySelector("#practiceCourse").addEventListener("change",renderPractice);document.querySelector("#startExam").addEventListener("click",startExam);renderCourses();renderStats();renderPractice();
 
-// AI Tutor: berkomunikasi dengan backend; API key hanya berada di server.
-const chatHistory=[];
-const chatForm=document.querySelector("#chatForm");
-const chatInput=document.querySelector("#chatInput");
-const chatMessages=document.querySelector("#chatMessages");
-function addChatBubble(text,kind){const bubble=document.createElement("div");bubble.className="chat-bubble "+kind;bubble.textContent=text;chatMessages.appendChild(bubble);chatMessages.scrollTop=chatMessages.scrollHeight;return bubble}
-chatForm.addEventListener("submit",async event=>{
- event.preventDefault();
- const message=chatInput.value.trim();
- if(!message)return;
- chatInput.value="";
- addChatBubble(message,"user");
- chatHistory.push({role:"user",content:message});
- const pending=addChatBubble("Sedang menyiapkan penjelasan...","assistant");
- const sendButton=chatForm.querySelector("button");
- sendButton.disabled=true;
- try{
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:chatHistory.slice(-12)})});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||"Layanan AI belum siap. Periksa konfigurasi server.");
-  pending.textContent=data.reply;
-  chatHistory.push({role:"assistant",content:data.reply});
- }catch(error){
-  pending.textContent="Belum dapat terhubung: "+error.message+" Pastikan backend sudah dijalankan dan OPENAI_API_KEY sudah diatur.";
- }finally{sendButton.disabled=false;chatInput.focus()}
-});
+// AI BELAJAR V2 chat workspace: local conversation storage only.
+// Local AI inference is intentionally not connected until the model/runtime is chosen together.
+const CHAT_STORAGE_KEY = 'aiBelajarV2.conversations';
+let chatConversations = loadChatConversations();
+let activeChatId = chatConversations[0]?.id || null;
+function loadChatConversations(){
+ try { const parsed=JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY)||'[]'); return Array.isArray(parsed)?parsed.filter(c=>c&&c.id&&Array.isArray(c.messages)):[]; }
+ catch { return []; }
+}
+function persistChatConversations(){
+ try { localStorage.setItem(CHAT_STORAGE_KEY,JSON.stringify(chatConversations)); }
+ catch { showChatNotice('Penyimpanan perangkat penuh. Hapus percakapan lama untuk melanjutkan.'); }
+}
+function makeChatId(){ return 'chat-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function activeConversation(){ return chatConversations.find(c=>c.id===activeChatId)||null; }
+function escapeChatText(value){ return String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[ch])); }
+function showChatNotice(message){ const note=document.querySelector('.chat-unavailable-note p'); if(note)note.textContent=message; }
+function renderChatHistory(){
+ const list=document.querySelector('#chatHistoryList');if(!list)return;list.innerHTML='';
+ if(!chatConversations.length){list.innerHTML='<div class="chat-history-empty">Belum ada percakapan.<br>Mulai diskusi pertamamu.</div>';return;}
+ chatConversations.slice().sort((a,b)=>b.updatedAt-a.updatedAt).forEach(chat=>{
+  const item=document.createElement('div');item.className='chat-history-item'+(chat.id===activeChatId?' active':'');
+  const open=document.createElement('button');open.type='button';open.className='chat-history-open';
+  open.innerHTML='<span class="chat-history-item-title">'+escapeChatText(chat.title||'Percakapan baru')+'</span><small>'+chat.messages.length+' pesan</small>';
+  open.addEventListener('click',()=>{activeChatId=chat.id;renderChatHistory();renderActiveChat();});
+  const remove=document.createElement('button');remove.type='button';remove.className='chat-delete-button';remove.textContent='×';remove.setAttribute('aria-label','Hapus percakapan');
+  remove.addEventListener('click',()=>{chatConversations=chatConversations.filter(c=>c.id!==chat.id);if(activeChatId===chat.id)activeChatId=chatConversations[0]?.id||null;persistChatConversations();renderChatHistory();renderActiveChat();});
+  item.append(open,remove);list.appendChild(item);
+ });
+}
+function renderActiveChat(){
+ const thread=document.querySelector('#chatMessages');if(!thread)return;const chat=activeConversation();thread.innerHTML='';
+ if(!chat||!chat.messages.length){thread.innerHTML=document.querySelector('#chatWelcome')?.outerHTML||'';return;}
+ chat.messages.forEach(message=>{
+  const row=document.createElement('div');row.className='chat-message-row '+(message.role==='user'?'from-user':'from-system');
+  const avatar=document.createElement('div');avatar.className='message-avatar '+(message.role==='user'?'user-avatar':'assistant-avatar');avatar.textContent=message.role==='user'?'K':'✳';
+  const body=document.createElement('div');body.className='chat-message-body';const label=document.createElement('small');label.className='message-label';label.textContent=message.role==='user'?'KAMU':'STATUS SISTEM';
+  const bubble=document.createElement('div');bubble.className='chat-message-bubble '+(message.role==='user'?'user-message':'system-message');bubble.textContent=message.content;
+  body.append(label,bubble);row.append(avatar,body);thread.appendChild(row);
+ });thread.scrollTop=thread.scrollHeight;
+}
+function startNewChat(){
+ const chat={id:makeChatId(),title:'Percakapan baru',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
+ chatConversations.unshift(chat);activeChatId=chat.id;persistChatConversations();renderChatHistory();renderActiveChat();document.querySelector('#chatInput')?.focus();
+}
+function submitLocalChatMessage(message){
+ if(!activeConversation())startNewChat();const chat=activeConversation();
+ chat.messages.push({role:'user',content:message,createdAt:Date.now()});
+ if(chat.title==='Percakapan baru')chat.title=message.length>35?message.slice(0,35)+'…':message;
+ chat.messages.push({role:'system',content:'Pesan tersimpan. Local AI belum dipasang, jadi belum ada jawaban yang dihasilkan. Setelah kita memilih dan memasang model AI bersama, percakapan ini dapat dilanjutkan dengan jawaban berdasarkan materi yang kamu unggah.',createdAt:Date.now()});
+ chat.updatedAt=Date.now();persistChatConversations();renderChatHistory();renderActiveChat();
+}
+const chatForm=document.querySelector('#chatForm');const chatInput=document.querySelector('#chatInput');
+document.querySelector('#newChatButton')?.addEventListener('click',startNewChat);
+document.querySelector('#newChatWide')?.addEventListener('click',startNewChat);
+document.querySelectorAll('[data-chat-prompt]').forEach(button=>button.addEventListener('click',()=>{chatInput.value=button.dataset.chatPrompt;chatInput.focus();}));
+chatInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatForm.requestSubmit();}});
+chatForm?.addEventListener('submit',event=>{event.preventDefault();const message=chatInput.value.trim();if(!message)return;chatInput.value='';submitLocalChatMessage(message);});
+renderChatHistory();renderActiveChat();
