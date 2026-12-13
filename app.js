@@ -364,17 +364,24 @@ let ocrWorker=null,ocrWorkerPromise=null;
 async function getOcrWorker(){
  if(ocrWorker)return ocrWorker;
  if(ocrWorkerPromise)return ocrWorkerPromise;
- if(!window.Tesseract||typeof window.Tesseract.createWorker!=="function")throw new Error("Mesin OCR lokal belum tersedia di APK ini.");
  const base=document.baseURI;
- const options={
-  workerPath:new URL("./vendor/tesseract/worker.min.js",base).toString(),
-  corePath:new URL("./vendor/tesseract-core/",base).toString(),
-  langPath:new URL("./vendor/tessdata",base).toString(),
-  workerBlobURL:false,gzip:true,cacheMethod:"write",
-  logger:message=>{const feedback=document.querySelector("#uploadFeedback");if(feedback&&message.status==="recognizing text")feedback.textContent="OCR lokal berjalan: "+Math.round((message.progress||0)*100)+"%";},
-  errorHandler:error=>console.warn("OCR worker",error)
- };
- ocrWorkerPromise=window.Tesseract.createWorker("ind+eng",1,options).then(worker=>{ocrWorker=worker;return worker;}).catch(error=>{ocrWorkerPromise=null;throw error;});
+ ocrWorkerPromise=(async()=>{
+  let api=window.Tesseract;
+  if(!api||typeof api.createWorker!=="function"){
+   try{api=await import(new URL("./vendor/tesseract/tesseract.esm.min.js",base).toString());}
+   catch(error){throw new Error("Pustaka OCR lokal gagal dimuat dari APK: "+(error?.message||error));}
+  }
+  if(!api||typeof api.createWorker!=="function")throw new Error("Pustaka OCR ditemukan, tetapi fungsi createWorker tidak tersedia.");
+  const options={
+   workerPath:new URL("./vendor/tesseract/worker.min.js",base).toString(),
+   corePath:new URL("./vendor/tesseract-core/",base).toString(),
+   langPath:new URL("./vendor/tessdata/",base).toString(),
+   workerBlobURL:false,gzip:true,cacheMethod:"write",
+   logger:message=>{const feedback=document.querySelector("#uploadFeedback");if(feedback&&message.status==="recognizing text")feedback.textContent="OCR lokal berjalan: "+Math.round((message.progress||0)*100)+"%";},
+   errorHandler:error=>console.warn("OCR worker",error)
+  };
+  return api.createWorker("ind+eng",1,options);
+ })().then(worker=>{ocrWorker=worker;return worker;}).catch(error=>{ocrWorkerPromise=null;throw error;});
  return ocrWorkerPromise;
 }
 async function recognizeImageBlob(blob){
