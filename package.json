@@ -6,7 +6,9 @@
   "scripts": {
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "check": "node --check app.js && node --check content.js"
+    "check": "node --check app.js && node --check content.js",
+    "web:prepare": "node scripts/prepare-web.mjs",
+    "web:serve": "node scripts/serve-web.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
