@@ -48,7 +48,7 @@
           <div class="welcome-art"><div class="art-orbit"></div><div class="art-book">▤</div><span class="art-spark">✦</span></div>
         </div>
         <div class="stats-grid">
-          <article class="stat-card"><div class="stat-icon purple">▤</div><div><small>Mata kuliah</small><strong>07</strong><span>Semester 1</span></div></article>
+          <article class="stat-card"><div class="stat-icon purple">▤</div><div><small>Paket materi</small><strong id="dashboardArchiveCount">0</strong><span>Arsip pribadi</span></div></article>
           <article class="stat-card"><div class="stat-icon blue">✓</div><div><small>Materi dipelajari</small><strong id="learnedCount">0</strong><span>Topik ditandai selesai</span></div></article>
           <article class="stat-card"><div class="stat-icon green">◷</div><div><small>Latihan dikerjakan</small><strong id="practiceCount">0</strong><span>Jawaban tersimpan</span></div></article>
           <article class="stat-card"><div class="stat-icon orange">★</div><div><small>Rata-rata nilai</small><strong id="averageScore">—</strong><span>Dari simulasi ujian</span></div></article>
@@ -74,9 +74,14 @@
         </div>
         <div class="materials-list-heading"><div><div class="eyebrow">KOLEKSI PRIBADI</div><h2>File tersimpan</h2></div><span id="materialsCount">0 file</span></div>
         <div class="materials-file-list" id="materialsFileList"><div class="materials-empty">Belum ada materi. Tambahkan file ZIP pertamamu.</div></div>
+        <div class="materials-list-heading processed-heading"><div><div class="eyebrow">HASIL PEMROSESAN</div><h2>Dokumen siap dipelajari</h2></div><span id="documentsCount">0 dokumen</span></div>
+        <div class="document-search-wrap"><input id="documentSearch" type="search" placeholder="Cari judul atau isi dokumen..." aria-label="Cari dokumen"><span>⌕</span></div>
+        <div class="processed-documents" id="processedDocuments"><div class="materials-empty">Dokumen akan muncul di sini setelah ZIP berhasil diproses.</div></div>
+        <section class="document-reader panel" id="documentReader" hidden></section>
+        <section class="document-study panel" id="documentStudy" hidden></section>
       </section>
       <section class="page" id="page-courses">
-        <div class="page-heading"><div class="eyebrow">KOLEKSI MATERI</div><h1>Materi bawaan</h1><p class="muted">Koleksi contoh yang tersedia di aplikasi. Materi milikmu dapat ditambahkan melalui menu Materi Saya.</p></div>
+        <div class="page-heading"><div class="eyebrow">KOLEKSI CONTOH</div><h1>Materi bawaan</h1><p class="muted">Contoh materi umum yang tersedia saat instalasi. Materi utamamu dapat ditambahkan melalui menu Materi Saya.</p></div>
         <div class="course-grid course-grid-large" id="allCourses"></div>
       </section>
 
