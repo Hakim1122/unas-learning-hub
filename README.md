@@ -1,48 +1,45 @@
-# UNAS Learning Hub
+# AI BELAJAR
 
-Website belajar dan simulasi ujian Semester 1.
+AI BELAJAR is a personal, Android-first learning workspace. Users can import their own study archives, read extracted documents, search source text, and create study aids from the imported content.
 
-## Versi 1.1 — modul dan bank soal
-- 7 mata kuliah dengan 36 topik belajar.
-- 180 soal pilihan ganda (5 soal per topik).
-- Ringkasan, pokok pembahasan, dan contoh singkat per topik.
-- Pemeriksaan jawaban dan nilai otomatis.
-- Simulasi 25 menit dari bank soal mata kuliah.
-- Progres materi tersimpan di localStorage browser.
+## Current development branch
 
-## Menjalankan
-Unduh repository sebagai ZIP, ekstrak, lalu buka `index.html` di browser. Gunakan Live Server bila browser membatasi perilaku file lokal.
+`feature/ai-belajar-v2-foundation`
 
-## Status sumber materi
-Setiap mata kuliah menampilkan catatan sumber. Materi Kalkulus merujuk pada presentasi/catatan kuliah yang tersedia. Sistem Digital mengacu pada file Fungsi Canonical untuk topik minterm, maxterm, SOP/POS dan desain rangkaian. Aljabar Linier mengacu pada buku Aljabar Linear yang tersedia. Topik mata kuliah lain saat ini merupakan modul pengantar umum dan belum diklaim sebagai isi lengkap bahan dosen.
+## Current capabilities
 
-Arsip ZIP perkuliahan telah terdeteksi di Library, tetapi belum tersedia jalur untuk mengekstrak file ZIP tersebut secara langsung ke lingkungan kerja. Karena itu, isi tiap dokumen dosen harus tetap diverifikasi sebelum modul diberi label sebagai materi resmi.
+- Personal workspace UI with desktop, tablet, and mobile responsive layouts.
+- Chat-like conversation interface with local conversation history.
+- Local ZIP archive storage using IndexedDB.
+- ZIP central-directory parsing and extraction for stored/deflate entries.
+- Basic archive safety checks: traversal paths, symlinks, encrypted entries, file count, per-file size, total expanded size, and compression ratio.
+- Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
+- Basic text extraction from text-based PDFs.
+- Local document chunks, source filenames/sections, and keyword search.
+- Reader, source-derived flashcards, and fill-in-the-blank recall exercises.
+- Chat can surface matching local document excerpts while clearly stating that no AI answer was generated.
+- No remote AI endpoint is used by the chat.
+- Android app display name is AI BELAJAR; existing application ID is retained to support updates over the previous app.
 
-## Penyimpanan
-Progres disimpan pada browser/perangkat yang digunakan. Menghapus data situs/browser dapat menghapus progres. Sinkronisasi akun lintas perangkat belum tersedia.
+## Important limitations
 
-## Aplikasi Android
+- Scanned/image-only PDF files need an OCR engine and OCR language data. OCR is not yet bundled.
+- PDF extraction is a lightweight text-layer parser, not a full PDF rendering/layout engine; complex fonts, columns, tables, and some compressed/object-stream PDFs may extract incompletely.
+- ZIP64, encrypted ZIPs, unsupported compression methods, and nested archives are not supported.
+- Flashcards and recall prompts are mechanical transformations of extracted text, not pedagogically reviewed AI-generated content.
+- Local AI model/runtime is intentionally not integrated yet. Chat history and local search work without claiming to answer as an AI.
+- Data is local to the app/browser installation. There is no account sign-in or cross-device sync yet.
+- A real device test is still required for Android WebView ZIP decompression support, storage quota, and performance on large archives.
 
-UNAS Learning Hub difokuskan untuk Android.
+## Run locally
 
-Cara memasang:
-1. Klik tautan **download** di bawah untuk mengunduh file APK.
-2. Buka file APK yang sudah diunduh.
-3. Jika diminta, izinkan pemasangan aplikasi dari sumber ini.
-4. Selesaikan pemasangan dan buka UNAS Learning Hub.
+```bash
+npm install
+npm run check
+```
 
-Jika tautan rilis belum tersedia, buka tab **Actions**, pilih workflow **Build Android APK**, lalu jalankan **Run workflow**. Setelah proses berhasil, unduh file APK dari bagian **Artifacts** pada hasil build.
+Open `index.html` in a modern browser for desktop testing. For Android, use the GitHub Actions workflow **Build Android APK**. Pushes to the V2 development branch build an APK artifact; publishing the `android-latest` release remains restricted to `main`.
 
-APK ini ditujukan untuk pemasangan pribadi dan bukan rilis Play Store. Progres belajar tetap tersimpan secara lokal di perangkat.
+## Android
 
-## Pengembangan Selanjutnya
-Fitur AI Tutor direncanakan untuk pengembangan berikutnya dan saat ini belum diaktifkan. Integrasi backend dan pengamanan API key akan disiapkan sebelum fitur tersebut digunakan.
-
-## Unduhan
-
-<table>
-  <tr>
-    <td>UNAS Learning Hub v1.1</td>
-    <td><a href="https://github.com/Hakim1122/unas-learning-hub/releases/download/android-latest/unas-learning-hub-android.apk">download</a></td>
-  </tr>
-</table>
+Capacitor application ID remains `com.hakim.unaslearninghub` so an updated build can replace the previously installed app. The displayed app name is AI BELAJAR.
