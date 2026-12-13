@@ -206,7 +206,7 @@ function renderActiveChat(){
   const body=document.createElement('div');body.className='chat-message-body';const label=document.createElement('small');label.className='message-label';label.textContent=message.role==='user'?'KAMU':'PENCARIAN MATERI / STATUS SISTEM';
   const bubble=document.createElement('div');bubble.className='chat-message-bubble '+(message.role==='user'?'user-message':'system-message');bubble.textContent=message.content;
   body.append(label,bubble);row.append(avatar,body);thread.appendChild(row);
- });thread.scrollTop=thread.scrollHeight;
+ });requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});
 }
 function startNewChat(){
  const chat={id:makeChatId(),title:'Percakapan baru',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
@@ -236,9 +236,12 @@ async function updateLocalAIStatus(){
   if(side)side.textContent="Model siap dimuat saat dibutuhkan";
   if(note)note.textContent="Mesin AI lokal tersedia. Model akan dimuat saat kamu mulai bertanya.";
  }else{
-  if(label)label.textContent="Runtime sedang disiapkan";
-  if(side)side.textContent="Qwen3.5 2B · tahap integrasi";
-  if(note)note.textContent="Model Qwen3.5 2B sudah ditetapkan, tetapi runtime Android belum terpasang. Untuk sementara, pencarian potongan materi lokal tetap tersedia dan tidak akan disamarkan sebagai jawaban AI.";
+  const isNative=Boolean(window.Capacitor?.isNativePlatform?.());
+  if(label)label.textContent=isNative?"Runtime AI belum tersedia":"Runtime desktop belum tersedia";
+  if(side)side.textContent=isNative?"Qwen3.5 2B · periksa plugin Android":"Qwen3.5 2B · runtime Windows belum dibuat";
+  if(note)note.textContent=isNative
+   ?"Aplikasi Android belum dapat mengakses mesin Qwen lokal. Periksa pemasangan plugin native dan file model di dalam APK. Pencarian materi lokal tetap tersedia, tetapi bukan jawaban AI."
+   :"Kamu sedang menjalankan versi web desktop. Runtime Qwen3.5 2B saat ini baru diintegrasikan melalui plugin native Android, sehingga AI lokal belum bisa berjalan di browser Windows. Pencarian materi tetap lokal dan bukan jawaban AI.";
  }
  return status;
 }
