@@ -40,12 +40,25 @@
     }
   }
 
-  async function load() {\n    const plugin = nativePlugin();\n    if (!plugin || typeof plugin.load !== "function") throw new Error("Plugin AI lokal belum terpasang.");\n    return plugin.load();\n  }\n\n  async function unload() {\n    const plugin = nativePlugin();\n    if (plugin && typeof plugin.unload === "function") return plugin.unload();\n  }\n\n  async function generate({ prompt, context = [], systemPrompt, maxTokens = 900, temperature = 0.3 }) {
+  async function load() {
+    const plugin = nativePlugin();
+    if (!plugin || typeof plugin.load !== "function") throw new Error("Plugin AI lokal belum terpasang.");
+    return plugin.load();
+  }
+
+  async function unload() {
+    const plugin = nativePlugin();
+    if (plugin && typeof plugin.unload === "function") return plugin.unload();
+  }
+
+  async function generate({ prompt, context = [], systemPrompt, maxTokens = 900, temperature = 0.3 }) {
     const plugin = nativePlugin();
     if (!plugin || typeof plugin.generate !== "function") {
       throw new Error("Runtime AI lokal belum tersedia. Pencarian materi lokal tetap dapat digunakan.");
     }
-    const status = await getStatus();\n    if (!status.loaded) await load();\n    const result = await plugin.generate({
+    const status = await getStatus();
+    if (!status.loaded) await load();
+    const result = await plugin.generate({
       modelId: MODEL_ID,
       prompt: String(prompt || ""),
       context: Array.isArray(context) ? context : [],
