@@ -44,3 +44,11 @@ Open `index.html` in a modern browser for desktop testing. For Android, use the 
 ## Android
 
 Capacitor application ID remains `com.hakim.unaslearninghub` so an updated build can replace the previously installed app. The displayed app name is AI BELAJAR.
+
+
+## Bundled third-party engines
+
+- Tesseract.js 7 and its Tesseract.js Core WebAssembly runtime are packaged locally for OCR.
+- Indonesian (`ind`) and English (`eng`) traineddata are bundled for offline OCR.
+- PDF.js 4.10.38 is bundled locally for PDF text extraction and page rendering.
+- Third-party license texts are copied into `www/vendor/licenses/` in the Android package.
