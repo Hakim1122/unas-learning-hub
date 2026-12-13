@@ -14,12 +14,13 @@
 - Initial context window: 4,096 tokens; do not use the model's maximum advertised context on 6 GB devices.
 - Initial generation limit: 900 tokens; temperature 0.3.
 - Text-only inference in the first milestone. The existing local OCR/PDF pipeline remains responsible for scanned pages and images.
-- GGUF is a converted community artifact, not the original upstream model file. Before shipping, pin its exact repository revision, file size and SHA-256, and include the upstream model license and conversion/runtime notices.
+- GGUF artifact: `gguf/Qwen3.5-2B-GGUF` at revision `19bb3a8fe3d2976d563e3c61e69c75e61806f2bc`; file size 1,312,164,352 bytes; SHA-256 `9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d`.
+- Runtime: `ggml-org/llama.cpp` commit `e0f142d5ddc1461ce721644d92af33db23545105` (b12005). CI fetches this exact revision and verifies the model checksum before packaging.
 
 ## Runtime architecture
 1. Capacitor UI calls the JavaScript adapter in `local-ai.js`.
 2. The adapter calls a Capacitor native plugin named `LocalAi`.
-3. The Android plugin owns model lifecycle: check model availability, load/unload, generation, cancellation and status.
+3. The Android plugin owns model availability, load/unload, generation and status. Generation is serialized in the native engine; cancellation is not implemented yet.
 4. llama.cpp runs in-process through JNI. No local HTTP server is required.
 5. The model is stored in app-private storage and is never uploaded.
 6. The model should load on demand and unload when the user leaves AI Tutor or memory pressure is detected.
@@ -46,9 +47,9 @@ The product decision is to bundle the model with the Android APK. The GGUF is ap
 
 ## Implementation milestones
 - [x] Record the approved model/runtime contract and add a no-fabrication JavaScript adapter.
-- [ ] Build and test llama.cpp for Android arm64-v8a.
-- [ ] Implement the Capacitor LocalAi native plugin and model lifecycle.
-- [ ] Add the pinned GGUF model and licensing/checksum verification to Android packaging.
-- [ ] Connect RAG context and source metadata to local generation.
-- [ ] Replace the preparation notice with real runtime/model status.
+- [x] Add a pinned llama.cpp Android CMake/JNI build path; compilation still needs CI verification.
+- [x] Add the Capacitor LocalAi plugin, model asset handling and native load/generate/unload entry points; compilation and device runtime remain unverified.
+- [x] Add CI download, exact SHA-256/size verification and bundled Apache-2.0/llama.cpp license notices; final APK packaging remains unverified.
+- [x] Pass retrieved chunks and available document/page metadata through the native plugin prompt; improve page-level extraction/citation accuracy in later tests.
+- [x] Connect status UI to native plugin status; final device verification remains.
 - [ ] Validate learning explanations, formulas, code and source citations on physical devices.
