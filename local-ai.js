@@ -1,7 +1,4 @@
-/* AI BELAJAR V2 — bridge contract for the future Capacitor LocalAi plugin.
- * This adapter never fabricates an answer. Until the native runtime is installed,
- * it reports that the model is unavailable and leaves local document search usable.
- */
+/* AI BELAJAR V2 — local Capacitor plugin bridge. No network inference or fabricated fallback. */
 (function () {
   "use strict";
 
@@ -43,12 +40,12 @@
     }
   }
 
-  async function generate({ prompt, context = [], systemPrompt, maxTokens = 900, temperature = 0.3 }) {
+  async function load() {\n    const plugin = nativePlugin();\n    if (!plugin || typeof plugin.load !== "function") throw new Error("Plugin AI lokal belum terpasang.");\n    return plugin.load();\n  }\n\n  async function unload() {\n    const plugin = nativePlugin();\n    if (plugin && typeof plugin.unload === "function") return plugin.unload();\n  }\n\n  async function generate({ prompt, context = [], systemPrompt, maxTokens = 900, temperature = 0.3 }) {
     const plugin = nativePlugin();
     if (!plugin || typeof plugin.generate !== "function") {
       throw new Error("Runtime AI lokal belum tersedia. Pencarian materi lokal tetap dapat digunakan.");
     }
-    const result = await plugin.generate({
+    const status = await getStatus();\n    if (!status.loaded) await load();\n    const result = await plugin.generate({
       modelId: MODEL_ID,
       prompt: String(prompt || ""),
       context: Array.isArray(context) ? context : [],
@@ -62,5 +59,5 @@
     return result;
   }
 
-  window.AIBelajarLocalAI = Object.freeze({ getStatus, generate, modelId: MODEL_ID });
+  window.AIBelajarLocalAI = Object.freeze({ getStatus, load, unload, generate, modelId: MODEL_ID });
 })();
