@@ -62,9 +62,7 @@ jobs:
           MODEL_DIR=packages/capacitor-local-ai/android/src/main/assets/models
           LICENSE_DIR=packages/capacitor-local-ai/android/src/main/assets/licenses
           mkdir -p "$MODEL_DIR" "$LICENSE_DIR"
-          curl -L --fail --retry 3 --retry-delay 5 \\
-            'https://huggingface.co/gguf/Qwen3.5-2B-GGUF/resolve/19bb3a8fe3d2976d563e3c61e69c75e61806f2bc/qwen3.5-2b-Q4_K_M.gguf?download=true' \\
-            -o "$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf"
+          curl -L --fail --retry 3 --retry-delay 5 'https://huggingface.co/gguf/Qwen3.5-2B-GGUF/resolve/19bb3a8fe3d2976d563e3c61e69c75e61806f2bc/qwen3.5-2b-Q4_K_M.gguf?download=true' -o "$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf"
           echo '9a3d0aa6c920f096441139b6a254542da855223fdad06855ea00c6c087fd713d  '"$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf" | sha256sum --check
           test "$(stat -c%s "$MODEL_DIR/Qwen3.5-2B-Q4_K_M.gguf")" = '1312164352'
           curl -L --fail 'https://www.apache.org/licenses/LICENSE-2.0.txt' -o "$LICENSE_DIR/Apache-2.0.txt"
