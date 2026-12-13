@@ -29,7 +29,7 @@ const pluginEntry = resolve(root, "packages/capacitor-local-ai/src/index.js");
 if (!existsSync(pluginEntry)) throw new Error("Entry plugin AI lokal tidak ditemukan.");
 const pluginBridge = readFileSync(pluginEntry, "utf8")
   .replace("from '@capacitor/core'", "from './capacitor-core/index.js'")
-  .replace("export const LocalAi = registerPlugin('LocalAi');", "const LocalAi = registerPlugin('LocalAi');\\nwindow.AIBelajarLocalAIPlugin = { LocalAi };\\nexport { LocalAi };");
+  .replace("export const LocalAi = registerPlugin('LocalAi');", "const LocalAi = registerPlugin('LocalAi');\nwindow.AIBelajarLocalAIPlugin = { LocalAi };\nexport { LocalAi };");
 for (const destination of destinations) writeFileSync(resolve(destination, "local-ai-plugin.mjs"), pluginBridge);
 
 copy("tesseract.js/dist/tesseract.esm.min.js", "tesseract/tesseract.esm.min.js");
