@@ -1,4 +1,4 @@
-name: Deploy AI BELAJAR Web Preview
+name: Validate and Package AI BELAJAR Web Preview
 
 on:
   workflow_dispatch:
@@ -17,8 +17,7 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: web-preview
@@ -37,7 +36,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Validate JavaScript
         run: npm run check
@@ -47,25 +46,14 @@ jobs:
           mkdir -p www
           cp index.html style.css app.js local-ai.js content.js www/
           npm run web:prepare
+          node --check www/vendor/local-ai-plugin.mjs
+          grep -q "window.AIBelajarLocalAIPlugin" www/vendor/local-ai-plugin.mjs
           touch www/.nojekyll
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      - name: Upload browser preview bundle
+        uses: actions/upload-artifact@v4
         with:
-          enablement: true
-
-      - name: Upload web preview
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: www
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy preview
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: ai-belajar-web-preview
+          path: www/
+          if-no-files-found: error
+          retention-days: 14
