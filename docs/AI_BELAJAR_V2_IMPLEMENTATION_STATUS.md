@@ -11,7 +11,7 @@ Last updated: 2026-12-12
 - ZIP reader for stored and deflate entries, with path traversal/symlink/encryption checks and file-count, per-file, total-expanded-size, and compression-ratio limits.
 - Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
 - Lightweight text-layer extraction for PDFs.
-- Extracted document library, reader, chunking, filename/section metadata, local keyword retrieval, source excerpts in chat, flashcards, and fill-in-the-blank recall practice.
+- Extracted document library, reader, chunking, filename/section metadata, local keyword retrieval, source excerpts in chat, flashcards with reveal controls, scored fill-in-the-blank recall practice, progress tracking, and original ZIP export.
 - Android display name changed to AI BELAJAR while retaining the existing application ID for app-update compatibility.
 - GitHub Actions now builds an APK artifact from the V2 development branch and validates JavaScript syntax before building.
 
@@ -20,8 +20,8 @@ Last updated: 2026-12-12
 - Scanned PDF OCR and OCR language data are not bundled.
 - Full-fidelity PDF parsing, table/layout preservation, PDF object streams, ZIP64, nested archives, and encrypted archives are not supported.
 - Generated study cards and fill-in-the-blank exercises are source-derived heuristics, not AI-reviewed teaching material.
-- Local AI model/runtime, bundled model weights, offline inference, model memory profiling, and APK-size validation remain for the user and assistant to decide together.
-- No real Android device test has yet been completed in this development session.
+- The obsolete remote OpenAI/FastAPI backend, API-key example, and iOS build workflow have been removed from this Android-first branch. Local AI model/runtime, bundled model weights, offline inference, model memory profiling, and APK-size validation remain for the user and assistant to decide together.
+- GitHub Actions has successfully produced an Android APK artifact from an earlier V2 checkpoint; the latest changes are building in a newer workflow run. No real Android device test has yet been completed in this development session.
 - Multi-user account separation and cloud synchronization are not implemented; data is private to the local app/browser storage.
 
 ## Next steps
