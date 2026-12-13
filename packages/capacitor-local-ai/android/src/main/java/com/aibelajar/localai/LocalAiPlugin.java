@@ -94,7 +94,7 @@ public class LocalAiPlugin extends Plugin {
             try {
                 String question = call.getString("prompt", "");
                 String system = call.getString("systemPrompt", "");
-                StringBuilder prompt = new StringBuilder("<|im_start|>system\n").append(system).append("\n<|im_end|>\n");
+                StringBuilder prompt = new StringBuilder("<|im_start|>system\n").append(system).append("\n\n");
                 JSArray context = call.getArray("context");
                 if (context != null) for (int i = 0; i < context.length(); i++) {
                     JSONObject item = context.getJSONObject(i);
