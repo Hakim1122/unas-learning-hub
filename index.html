@@ -20,6 +20,7 @@
       <div class="side-label">MENU UTAMA</div>
       <nav class="side-nav">
         <button class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-link" data-page="materials"><span>▣</span> Materi Saya</button>
         <button class="nav-link" data-page="courses"><span>▤</span> Mata Kuliah</button>
         <button class="nav-link" data-page="practice"><span>✎</span> Latihan Soal</button>
         <button class="nav-link" data-page="exam"><span>◷</span> Simulasi Ujian</button>
@@ -60,6 +61,20 @@
         </div>
       </section>
 
+      <section class="page" id="page-materials">
+        <div class="page-heading"><div class="eyebrow">PUSAT DOKUMEN PRIBADI</div><h1>Materi saya</h1><p class="muted">Simpan paket materi belajar dalam workspace pribadi. File tetap berada di perangkat ini.</p></div>
+        <div class="materials-layout">
+          <div class="panel materials-upload-panel">
+            <div class="upload-symbol">⇧</div><h2>Tambahkan materi belajar</h2><p class="muted">Pilih satu file ZIP berisi PDF, dokumen, presentasi, atau catatan belajar.</p>
+            <label class="zip-dropzone" id="zipDropzone" for="zipFileInput"><span class="zip-icon">ZIP</span><b>Tarik file ZIP ke sini</b><small>atau klik untuk memilih dari perangkat</small><span class="zip-limit">Maksimal 250 MB per file</span></label>
+            <input type="file" id="zipFileInput" accept=".zip,application/zip" hidden>
+            <div class="upload-feedback" id="uploadFeedback" role="status">File akan disimpan lokal. Ekstraksi dan pembacaan isi dokumen akan diaktifkan pada tahap pemrosesan materi.</div>
+          </div>
+          <aside class="panel materials-info-panel"><div class="eyebrow">CARA KERJA</div><h3>Materi tetap milikmu</h3><ul><li>Setiap pengguna memiliki ruang dokumen sendiri.</li><li>File ZIP disimpan di perangkat, bukan dikirim ke server.</li><li>Setelah mesin dokumen siap, isi file akan diekstrak, dibaca, dan diindeks.</li><li>AI akan mengutamakan dokumenmu dan mencantumkan sumber jawaban.</li></ul><div class="materials-status"><span></span><div><b>Penyimpanan lokal aktif</b><small>Mesin ekstraksi belum dipasang</small></div></div></aside>
+        </div>
+        <div class="materials-list-heading"><div><div class="eyebrow">KOLEKSI PRIBADI</div><h2>File tersimpan</h2></div><span id="materialsCount">0 file</span></div>
+        <div class="materials-file-list" id="materialsFileList"><div class="materials-empty">Belum ada materi. Tambahkan file ZIP pertamamu.</div></div>
+      </section>
       <section class="page" id="page-courses">
         <div class="page-heading"><div class="eyebrow">KURIKULUM SEMESTER 1</div><h1>Semua mata kuliah</h1><p class="muted">Pilih mata kuliah untuk membuka ruang belajar dan daftar topiknya.</p></div>
         <div class="course-grid course-grid-large" id="allCourses"></div>
