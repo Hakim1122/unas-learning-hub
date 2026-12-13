@@ -32,6 +32,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Validate JavaScript
+        run: npm run check
+
       - name: Prepare web assets and app icon
         run: |
           mkdir -p www resources
@@ -78,8 +81,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: UNAS Learning Hub Android (Latest)
+          name: AI BELAJAR Android (Latest)
           target_commitish: main
-          files: dist/unas-learning-hub-android.apk
+          files: dist/ai-belajar-android.apk
           overwrite_files: true
           make_latest: true
