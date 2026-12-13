@@ -83,7 +83,7 @@ jobs:
           cmake --build /tmp/llama-qwen-smoke --target llama-cli -j2
           MODEL=packages/capacitor-local-ai/android/src/main/assets/models/Qwen3.5-2B-Q4_K_M.gguf
           set +e
-          /tmp/llama-qwen-smoke/bin/llama-cli --model "$MODEL" --prompt 'Jawab dalam bahasa Indonesia. Berapa hasil 17 dikali 3? Jelaskan singkat.' --n-predict 48 --ctx-size 1024 --temp 0.2 --simple-io > /tmp/qwen-smoke-output.txt 2>&1
+          /tmp/llama-qwen-smoke/bin/llama-cli --model "$MODEL" --prompt 'Jawab dalam bahasa Indonesia. Berapa hasil 17 dikali 3? Jelaskan singkat.' --single-turn --reasoning-budget 0 --n-predict 128 --ctx-size 1024 --temp 0.2 --simple-io > /tmp/qwen-smoke-output.txt 2>&1
           MODEL_EXIT=$?
           set -e
           cat /tmp/qwen-smoke-output.txt
