@@ -11,6 +11,7 @@ on:
       - 'content.js'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'scripts/**'
       - 'assets/**'
       - '.github/workflows/build-android-apk.yml'
 
@@ -39,22 +40,7 @@ jobs:
         run: |
           mkdir -p www resources
           cp index.html style.css app.js content.js www/
-          mkdir -p www/vendor/tesseract www/vendor/tesseract-core www/vendor/tessdata www/vendor/pdfjs www/vendor/licenses
-          cp node_modules/tesseract.js/dist/tesseract.min.js www/vendor/tesseract/
-          cp node_modules/tesseract.js/dist/tesseract.esm.min.js www/vendor/tesseract/
-          cp node_modules/tesseract.js/dist/worker.min.js www/vendor/tesseract/
-          cp -R node_modules/tesseract.js-core/. www/vendor/tesseract-core/
-          cp node_modules/@tesseract.js-data/ind/4.0.0_best_int/ind.traineddata.gz www/vendor/tessdata/
-          cp node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz www/vendor/tessdata/
-          cp node_modules/pdfjs-dist/build/pdf.mjs www/vendor/pdfjs/
-          cp node_modules/pdfjs-dist/build/pdf.worker.mjs www/vendor/pdfjs/
-          cp -R node_modules/pdfjs-dist/cmaps www/vendor/pdfjs/
-          cp -R node_modules/pdfjs-dist/standard_fonts www/vendor/pdfjs/
-          cp node_modules/pdfjs-dist/LICENSE www/vendor/licenses/Tesseract-JS-LICENSE
-          cp node_modules/pdfjs-dist/LICENSE www/vendor/licenses/Tesseract-Core-LICENSE
-          cp node_modules/pdfjs-dist/LICENSE www/vendor/licenses/PDFjs-LICENSE
-          cp docs/licenses/MIT.txt www/vendor/licenses/Indonesian-Traineddata-LICENSE
-          cp docs/licenses/MIT.txt www/vendor/licenses/English-Traineddata-LICENSE
+          npm run web:prepare
           sudo apt-get update
           sudo apt-get install -y imagemagick
           convert -background none assets/icon.svg -resize 1024x1024 resources/icon.png
