@@ -482,15 +482,15 @@ async function renderProcessedDocuments(query=""){
 function openDocumentReader(id){getExtractedDocument(id).then(doc=>{if(!doc)return;const reader=document.querySelector("#documentReader"),study=document.querySelector("#documentStudy");study.hidden=true;reader.hidden=false;reader.innerHTML="";const title=document.createElement("h2");title.textContent=doc.name;const meta=document.createElement("div");meta.className="document-reader-meta";meta.textContent="Sumber: "+doc.archiveName+" · "+doc.chunks.length+" bagian teks · "+doc.chars.toLocaleString("id-ID")+" karakter";const content=document.createElement("div");content.className="document-reader-content";content.textContent=doc.text;const toolbar=document.createElement("div");toolbar.className="document-reader-toolbar";const learn=document.createElement("button");learn.className="study-action";learn.textContent="Buat sesi belajar";learn.addEventListener("click",()=>openDocumentStudy(id));const close=document.createElement("button");close.className="study-action";close.textContent="Tutup";close.addEventListener("click",()=>{reader.hidden=true;});toolbar.append(learn,close);reader.append(title,meta,toolbar,content);reader.scrollIntoView({behavior:"smooth",block:"start"});});}
 function buildStudyCards(doc){const blocks=doc.text.split(/\n{1,}/).map(s=>s.trim()).filter(s=>s.length>45),headings=blocks.filter(s=>s.length<110&&(/^(#{1,6}\s|[0-9]+[.)]\s|BAB\s|CHAPTER\s)/i.test(s)||s===s.toUpperCase())),paragraphs=blocks.filter(s=>s.length>=75&&!headings.includes(s)),cards=[];headings.slice(0,12).forEach((heading,i)=>{const next=paragraphs[i]||paragraphs.find(p=>doc.text.indexOf(p)>doc.text.indexOf(heading));if(next)cards.push({front:heading.replace(/^#+\s*/,""),back:next.slice(0,500)});});if(cards.length<3)for(let i=0;i<Math.min(8,paragraphs.length);i++){const sentence=paragraphs[i].split(/(?<=[.!?])\s+/)[0];if(sentence&&sentence.length>45)cards.push({front:"Apa inti penjelasan pada bagian "+(i+1)+"?",back:sentence});}return cards.slice(0,15);}
 function buildStudyQuiz(doc){
- const sentences=String(doc.text||"").split(/[\\n.!?]+/).map(s=>s.replace(/\\s+/g," ").trim()).filter(s=>s.length>=35&&s.length<=240);
+ const sentences=String(doc.text||"").split(/[\n.!?]+/).map(s=>s.replace(/\s+/g," ").trim()).filter(s=>s.length>=35&&s.length<=240);
  const items=[],seen=new Set();
  for(const sentence of sentences){
-  if(/[|{}\\[\\]<>]{2,}|[�◊]/.test(sentence))continue;
+  if(/[|{}\[\]<>]{2,}|[�◊]/.test(sentence))continue;
   const letters=(sentence.match(/[A-Za-zÀ-ÿ]/g)||[]).length;
-  if(letters/sentence.length<0.62||/\\d{3,}|_{3,}|[=]{2,}/.test(sentence))continue;
-  const match=sentence.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ()/-]{1,65}?)\\s+(?:adalah|merupakan|disebut sebagai)\\s+(.{18,})$/i);
+  if(letters/sentence.length<0.62||/\d{3,}|_{3,}|[=]{2,}/.test(sentence))continue;
+  const match=sentence.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9 ()/-]{1,65}?)\s+(?:adalah|merupakan|disebut sebagai)\s+(.{18,})$/i);
   if(!match)continue;
-  const concept=match[1].trim().replace(/^(?:dan|atau|sehingga)\\s+/i,"");
+  const concept=match[1].trim().replace(/^(?:dan|atau|sehingga)\s+/i,"");
   if(concept.length<3||concept.length>65||seen.has(concept.toLowerCase()))continue;
   if(/^(halaman|gambar|tabel|persamaan|contoh|diketahui|ditanya)$/i.test(concept))continue;
   seen.add(concept.toLowerCase());
