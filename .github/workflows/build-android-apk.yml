@@ -41,6 +41,7 @@ jobs:
           cp index.html style.css app.js content.js www/
           mkdir -p www/vendor/tesseract www/vendor/tesseract-core www/vendor/tessdata www/vendor/pdfjs www/vendor/licenses
           cp node_modules/tesseract.js/dist/tesseract.min.js www/vendor/tesseract/
+          cp node_modules/tesseract.js/dist/tesseract.esm.min.js www/vendor/tesseract/
           cp node_modules/tesseract.js/dist/worker.min.js www/vendor/tesseract/
           cp -R node_modules/tesseract.js-core/. www/vendor/tesseract-core/
           cp node_modules/@tesseract.js-data/ind/4.0.0_best_int/ind.traineddata.gz www/vendor/tessdata/
