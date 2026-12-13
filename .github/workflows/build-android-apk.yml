@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p www resources
           cp index.html style.css app.js content.js www/
-          mkdir -p www/vendor/tesseract www/vendor/tesseract-core www/vendor/tessdata www/vendor/pdfjs
+          mkdir -p www/vendor/tesseract www/vendor/tesseract-core www/vendor/tessdata www/vendor/pdfjs www/vendor/licenses
           cp node_modules/tesseract.js/dist/tesseract.min.js www/vendor/tesseract/
           cp node_modules/tesseract.js/dist/worker.min.js www/vendor/tesseract/
           cp -R node_modules/tesseract.js-core/. www/vendor/tesseract-core/
@@ -49,6 +49,11 @@ jobs:
           cp node_modules/pdfjs-dist/build/pdf.worker.mjs www/vendor/pdfjs/
           cp -R node_modules/pdfjs-dist/cmaps www/vendor/pdfjs/
           cp -R node_modules/pdfjs-dist/standard_fonts www/vendor/pdfjs/
+          cp node_modules/tesseract.js/LICENSE www/vendor/licenses/Tesseract-JS-LICENSE
+          cp node_modules/tesseract.js-core/LICENSE www/vendor/licenses/Tesseract-Core-LICENSE
+          cp node_modules/pdfjs-dist/LICENSE www/vendor/licenses/PDFjs-LICENSE
+          cp node_modules/@tesseract.js-data/ind/LICENSE www/vendor/licenses/Indonesian-Traineddata-LICENSE
+          cp node_modules/@tesseract.js-data/eng/LICENSE www/vendor/licenses/English-Traineddata-LICENSE
           sudo apt-get update
           sudo apt-get install -y imagemagick
           convert -background none assets/icon.svg -resize 1024x1024 resources/icon.png
