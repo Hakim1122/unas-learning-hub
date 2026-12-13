@@ -270,7 +270,8 @@ async function submitLocalChatMessage(message){
     maxTokens:900,
     temperature:0.3
    });
-   status=result.text.trim();\n   await updateLocalAIStatus();
+   status=result.text.trim();
+   await updateLocalAIStatus();
    if(context.length){
     status+="\n\nSumber materi:";
     context.forEach(source=>{status+="\n• "+source.document+" · "+source.section+(source.page?" · Halaman "+source.page:"");});
