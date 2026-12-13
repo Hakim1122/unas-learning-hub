@@ -10,6 +10,7 @@ android {
     }
     sourceSets { main { assets.srcDirs += ['src/main/assets'] } }
     externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1'; arguments "-DLLAMA_CPP_DIR=${rootProject.projectDir}/llama.cpp" } }
+    androidResources { noCompress += ['gguf'] }
     packaging { jniLibs { useLegacyPackaging = true } }
 }
 
