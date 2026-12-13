@@ -347,3 +347,21 @@ body:not(.has-imported-materials) .nav-link[data-page="exam"]{display:none!impor
 .course-material-row button{border:0;border-radius:7px;padding:9px 12px;background:var(--purple);color:#fff;cursor:pointer}
 @media(max-width:850px){.schedule-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.schedule-item{grid-template-columns:1fr;gap:8px}.schedule-item-actions{width:100%}.schedule-item-actions button{flex:1}.schedule-form-grid{grid-template-columns:1fr 1fr}}
+
+/* Folder navigation: mata kuliah > dosen > minggu > dokumen */
+.material-section-title{font:700 17px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;margin:24px 0 13px;color:var(--ink)}
+.course-material-list{display:grid;gap:11px;margin-top:22px;max-width:900px}
+.material-folder-card{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:17px 18px;background:#fff;border:1px solid var(--line);border-radius:13px;color:var(--ink);cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.material-folder-card:hover{border-color:#c9c0fa;box-shadow:0 8px 22px #27365b0c;transform:translateY(-2px)}
+.material-folder-icon{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#f0edff;color:#7058e8;font-size:21px}
+.material-folder-icon.week{background:#eaf3ff;color:#4188e8}
+.material-folder-copy{display:grid;gap:5px;min-width:0;flex:1}
+.material-folder-copy b{font-size:13px;line-height:1.5}
+.material-folder-copy small{font-size:11px;color:var(--muted)}
+.material-folder-arrow{font-size:26px;color:#9aa3b2;line-height:1}
+.course-material-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.course-material-row b,.course-material-row small{display:block}
+.course-material-row b{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.course-material-row small{font-size:10px;color:var(--muted);margin-top:5px}
+.course-material-row button{flex:0 0 auto}
+@media(max-width:600px){.material-folder-card{padding:14px}.course-material-row{align-items:flex-start;flex-direction:column}.course-material-row button{width:100%}}
