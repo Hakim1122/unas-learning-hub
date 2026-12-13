@@ -1,6 +1,7 @@
 package com.aibelajar.localai;
 
 import android.content.res.AssetManager;
+import android.content.res.AssetFileDescriptor;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -25,14 +26,46 @@ public class LocalAiPlugin extends Plugin {
     private File modelFile() { return new File(getContext().getFilesDir(), "Qwen3.5-2B-Q4_K_M.gguf"); }
     private boolean ensureModelCopied() throws Exception {
         File target = modelFile();
-        if (target.exists() && target.length() > 1_000_000_000L) return true;
         AssetManager assets = getContext().getAssets();
-        try (InputStream in = assets.open(MODEL_ASSET); FileOutputStream out = new FileOutputStream(target)) {
+        long expectedBytes;
+        try (AssetFileDescriptor descriptor = assets.openFd(MODEL_ASSET)) {
+            expectedBytes = descriptor.getLength();
+        }
+        if (expectedBytes <= 1_000_000_000L) throw new Exception("Ukuran model di dalam APK tidak valid.");
+        if (target.exists() && target.length() == expectedBytes) return true;
+        File directory = target.getParentFile();
+        if (directory == null || !directory.exists() && !directory.mkdirs()) {
+            throw new Exception("Folder penyimpanan model tidak dapat dibuat.");
+        }
+        long requiredBytes = expectedBytes + (128L * 1024L * 1024L);
+        if (directory.getUsableSpace() < requiredBytes) {
+            throw new Exception("Penyimpanan internal tidak cukup. Sediakan setidaknya " +
+                String.format(java.util.Locale.US, "%.2f GB", requiredBytes / 1_000_000_000.0) +
+                " ruang kosong untuk menyiapkan model AI.");
+        }
+        File temporary = new File(directory, target.getName() + ".tmp");
+        if (temporary.exists()) temporary.delete();
+        try (InputStream in = assets.open(MODEL_ASSET); FileOutputStream out = new FileOutputStream(temporary)) {
             byte[] buffer = new byte[1024 * 1024]; int read;
             while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
             out.getFD().sync();
+        } catch (Exception error) {
+            temporary.delete();
+            throw error;
         }
-        return target.length() > 1_000_000_000L;
+        if (temporary.length() != expectedBytes) {
+            temporary.delete();
+            throw new Exception("Penyalinan model tidak lengkap. Silakan coba lagi.");
+        }
+        if (target.exists() && !target.delete()) {
+            temporary.delete();
+            throw new Exception("File model lama tidak dapat diganti.");
+        }
+        if (!temporary.renameTo(target)) {
+            temporary.delete();
+            throw new Exception("File model tidak dapat dipindahkan ke penyimpanan aplikasi.");
+        }
+        return true;
     }
     private JSObject status(String state, String message) {
         JSObject result = new JSObject(); result.put("available", true); result.put("loaded", loaded);
