@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <mutex>
+#include <algorithm>
+#include <thread>
 #include "llama.h"
 
 namespace {
