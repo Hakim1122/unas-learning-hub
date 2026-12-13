@@ -6,7 +6,7 @@
   "scripts": {
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "check": "node --check app.js && node --check content.js && node --check local-ai.js",
+    "check": "node --check app.js && node --check content.js && node --check local-ai.js && node --check scripts/prepare-web.mjs",
     "web:prepare": "node scripts/prepare-web.mjs",
     "web:serve": "node scripts/serve-web.mjs"
   },
