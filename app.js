@@ -238,7 +238,7 @@ async function updateLocalAIStatus(){
  }else{
   const isNative=Boolean(window.Capacitor?.isNativePlatform?.());
   if(label)label.textContent=isNative?"Runtime AI belum tersedia":"Runtime desktop belum tersedia";
-  if(side)side.textContent=isNative?"Qwen3.5 2B · periksa plugin Android":"Qwen3.5 2B · runtime Windows belum dibuat";
+  if(side)side.textContent=isNative?"Qwen3.5 2B · periksa plugin Android":"Qwen3.5 2B · server lokal Windows";
   if(note)note.textContent=isNative
    ?"Aplikasi Android belum dapat mengakses mesin Qwen lokal. "+(status?.message||"Periksa pemasangan plugin native dan file model di dalam APK.")+" Pencarian materi lokal tetap tersedia, tetapi bukan jawaban AI."
    :"Kamu sedang menjalankan versi web desktop. Runtime Qwen3.5 2B saat ini baru diintegrasikan melalui plugin native Android, sehingga AI lokal belum bisa berjalan di browser Windows. Pencarian materi tetap lokal dan bukan jawaban AI.";
