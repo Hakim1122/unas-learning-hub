@@ -36,14 +36,18 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - Data is local to the app/browser installation. There is no account sign-in or cross-device sync yet.
 - A real device test is still required for Android WebView ZIP decompression, direct PDF parsing/OCR, storage quota, schedule persistence, and performance on large archives.
 
-## Run locally
+## Run locally (desktop)
+
+Use a local HTTP server so browser modules, Web Workers, and WebAssembly can load correctly. Do not open `index.html` directly with `file://`.
 
 ```bash
 npm install
+npm run web:prepare
 npm run check
+npm run web:serve
 ```
 
-Open `index.html` in a modern browser for desktop testing. For Android, use the GitHub Actions workflow **Build Android APK**. Pushes to the V2 development branch build an APK artifact; publishing the `android-latest` release remains restricted to `main`.
+Then open `http://localhost:4173`. The preparation step copies PDF.js, Tesseract.js, the WebAssembly core, and Indonesian/English OCR data into the desktop `vendor/` folder. It also prepares the same assets under `www/vendor/` for Android. For Android, use the GitHub Actions workflow **Build Android APK**. Pushes to the V2 development branch build an APK artifact; publishing the `android-latest` release remains restricted to `main`.
 
 ## Android
 
