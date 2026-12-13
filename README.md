@@ -10,14 +10,18 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 
 - Personal workspace UI with desktop, tablet, and mobile responsive layouts.
 - Chat-like conversation interface with local conversation history.
-- Local ZIP archive storage using IndexedDB.
+- Import-first learning workflow: users must successfully import a ZIP or PDF before course, practice, and exam navigation appears.
+- Direct PDF upload (up to 100 MB) and ZIP archive upload (up to 250 MB), stored locally using IndexedDB.
+- Course spaces are grouped from the first folder in a ZIP, the ZIP filename, or a standalone PDF filename.
 - ZIP central-directory parsing and extraction for stored/deflate entries.
 - Basic archive safety checks: traversal paths, symlinks, encrypted entries, file count, per-file size, total expanded size, and compression ratio.
 - Text extraction for TXT, Markdown, CSV, JSON, XML, HTML, RTF, DOCX and PPTX.
 - PDF.js-based PDF text extraction with page numbers and local OCR fallback for scanned pages.
 - Offline Tesseract OCR bundled with Indonesian and English language data for scanned PDFs and PNG/JPG/JPEG/WEBP/BMP images.
 - Local document chunks, source filenames/sections, and keyword search.
-- Reader, source-derived flashcards, scored recall exercises, timed document-based exam simulations, and progress analytics.
+- Reader, source-derived flashcards, scored recall exercises, timed document-based exam simulations, and progress analytics; all are based on imported user documents.
+- Editable weekly class schedule with add/edit/delete actions, stored locally on the device.
+- System sans-serif typography for consistent rendering across Android and desktop.
 - Chat can surface matching local document excerpts while clearly stating that no AI answer was generated.
 - No remote AI endpoint is used by the chat.
 - Android app display name is AI BELAJAR; existing application ID is retained to support updates over the previous app.
@@ -30,7 +34,7 @@ AI BELAJAR is a personal, Android-first learning workspace. Users can import the
 - Flashcards and recall prompts are mechanical transformations of extracted text, not pedagogically reviewed AI-generated content.
 - Local AI model/runtime is intentionally not integrated yet. Chat history and local search work without claiming to answer as an AI.
 - Data is local to the app/browser installation. There is no account sign-in or cross-device sync yet.
-- A real device test is still required for Android WebView ZIP decompression support, storage quota, and performance on large archives.
+- A real device test is still required for Android WebView ZIP decompression, direct PDF parsing/OCR, storage quota, schedule persistence, and performance on large archives.
 
 ## Run locally
 
