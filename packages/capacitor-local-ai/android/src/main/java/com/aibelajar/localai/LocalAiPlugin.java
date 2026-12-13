@@ -65,8 +65,8 @@ public class LocalAiPlugin extends Plugin {
                 JSArray context = call.getArray("context");
                 if (context != null) for (int i = 0; i < context.length(); i++) {
                     JSONObject item = context.getJSONObject(i);
-                    prompt.append("[SUMBER: ").append(item.optString("document", "Dokumen"));
-                    if (item.has("page")) prompt.append(", halaman ").append(item.opt("page"));
+                    prompt.append("[SUMBER: ").append(item.optString("source", "Materi pengguna")).append(" | Dokumen: ").append(item.optString("document", "Dokumen")).append(" | Bagian: ").append(item.optString("section", "Tidak diketahui"));
+                    if (item.has("page") && !item.isNull("page")) prompt.append(" | Halaman ").append(item.opt("page"));
                     prompt.append("]\n").append(item.optString("text", "")).append("\n\n");
                 }
                 prompt.append("<|im_end|>\n<|im_start|>user\n").append(question).append("\n<|im_end|>\n<|im_start|>assistant\n");
