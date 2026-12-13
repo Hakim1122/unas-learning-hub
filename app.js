@@ -278,7 +278,7 @@ async function renderMaterialArchives(){
 async function handleMaterialFile(file){
  const feedback=document.querySelector("#uploadFeedback");if(!file)return;
  const fail=message=>{feedback.textContent=message;feedback.className="upload-feedback error";};
- if(!/\\.zip$/i.test(file.name)){fail("Format belum didukung. Pilih file .ZIP.");return;}
+ if(!/\.zip$/i.test(file.name)){fail("Format belum didukung. Pilih file .ZIP.");return;}
  if(file.size>MAX_ARCHIVE_BYTES){fail("Ukuran file melebihi batas 250 MB.");return;}
  if(file.size<4){fail("File terlalu kecil untuk menjadi arsip ZIP yang valid.");return;}
  try{
