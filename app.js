@@ -379,7 +379,7 @@ async function recognizeImageBlob(blob){
 async function extractPdfDocument(bytes){
  const pdfjs=await window.pdfjsLibPromise;
  if(!pdfjs)return extractPdfText(bytes);
- const pdf=await pdfjs.getDocument({data:bytes}).promise;
+ const pdf=await pdfjs.getDocument({data:bytes,cMapUrl:new URL("./vendor/pdfjs/cmaps/",document.baseURI).toString(),cMapPacked:true,standardFontDataUrl:new URL("./vendor/pdfjs/standard_fonts/",document.baseURI).toString()}).promise;
  if(pdf.numPages>120)throw new Error("PDF memiliki lebih dari 120 halaman. Pecah dokumen menjadi beberapa file agar pemrosesan tetap ringan.");
  const pages=[];
  try{
