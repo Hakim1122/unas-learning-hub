@@ -212,18 +212,83 @@ function startNewChat(){
  const chat={id:makeChatId(),title:'Percakapan baru',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
  chatConversations.unshift(chat);activeChatId=chat.id;document.querySelector('.chat-workspace')?.classList.remove('show-mobile-history');persistChatConversations();renderChatHistory();renderActiveChat();document.querySelector('#chatInput')?.focus();
 }
+function buildLocalTutorSystemPrompt(){
+ return [
+  "Kamu adalah AI BELAJAR, tutor akademik yang sabar dan teliti. Jawab dalam Bahasa Indonesia yang mudah dipahami.",
+  "SUMBER UTAMA: gunakan hanya potongan dokumen pengguna yang diberikan dalam konteks untuk menyatakan isi materi atau mengutip sumber.",
+  "Jangan mengarang isi dokumen, nama file, bagian, nomor halaman, rumus, definisi, atau kutipan.",
+  "Jika konteks tidak cukup untuk menjawab, katakan dengan jelas bahwa materi yang tersedia belum memberikan bukti yang cukup.",
+  "Informasi umum yang kamu tambahkan dari pengetahuan model harus dipisahkan dengan label 'Pengetahuan tambahan' dan jangan disamarkan sebagai isi dokumen.",
+  "Untuk matematika dan pemrograman, jelaskan langkah demi langkah, tunjukkan rumus/variabel, substitusi, proses, dan hasil pemeriksaan.",
+  "Cantumkan sumber hanya dari metadata konteks yang diberikan. Jangan membuat referensi baru."
+ ].join("\\n");
+}
+async function updateLocalAIStatus(){
+ const status=await window.AIBelajarLocalAI?.getStatus?.();
+ const label=document.querySelector(".model-status"),side=document.querySelector(".chat-history-foot small"),note=document.querySelector(".chat-unavailable-note p");
+ if(status?.loaded){
+  if(label)label.textContent="Model lokal siap";
+  if(side)side.textContent="Qwen3.5 2B · aktif di perangkat";
+  if(note)note.textContent="AI lokal siap digunakan. Materi yang kamu unggah akan diprioritaskan sebagai sumber jawaban.";
+ }else if(status?.available){
+  if(label)label.textContent="Model lokal tersedia";
+  if(side)side.textContent="Model siap dimuat saat dibutuhkan";
+  if(note)note.textContent="Mesin AI lokal tersedia. Model akan dimuat saat kamu mulai bertanya.";
+ }else{
+  if(label)label.textContent="Runtime sedang disiapkan";
+  if(side)side.textContent="Qwen3.5 2B · tahap integrasi";
+  if(note)note.textContent="Model Qwen3.5 2B sudah ditetapkan, tetapi runtime Android belum terpasang. Untuk sementara, pencarian potongan materi lokal tetap tersedia dan tidak akan disamarkan sebagai jawaban AI.";
+ }
+ return status;
+}
 async function submitLocalChatMessage(message){
  if(!activeConversation())startNewChat();const chat=activeConversation();
  chat.messages.push({role:'user',content:message,createdAt:Date.now()});
  if(chat.title==='Percakapan baru')chat.title=message.length>35?message.slice(0,35)+'…':message;
  chat.updatedAt=Date.now();persistChatConversations();renderChatHistory();renderActiveChat();
- let status='Pesan tersimpan. Local AI belum dipasang, jadi belum ada jawaban yang dihasilkan.';
+ let status='';
  try{
-  const docs=await getExtractedDocumentSummaries(),matches=await searchLocalMaterialChunks(message,3);
-  if(matches.length){status+='\n\nPENCARIAN MATERI LOKAL — bukan jawaban AI. Berikut potongan dokumen yang cocok:';matches.forEach((hit,i)=>{status+='\n\n['+(i+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\n'+hit.chunk.text.slice(0,700);});status+='\n\nGunakan potongan dan sumber ini untuk membaca dokumen aslinya. Setelah Local AI dipasang, hasil pencarian dapat dipakai sebagai konteks jawaban.';}
-  else if(docs.length)status+='\n\nBelum ditemukan potongan materi yang cocok dengan kata kunci pertanyaan ini.';
-  else status+='\n\nBelum ada dokumen yang berhasil diproses di Materi Saya.';
- }catch(error){status+='\n\nPencarian materi lokal belum tersedia: '+error.message;}
+  const docs=await getExtractedDocumentSummaries(),matches=await searchLocalMaterialChunks(message,4);
+  const context=matches.map((hit,index)=>{
+   const pageMatch=String(hit.chunk.text||"").match(/Halaman\\s+(\\d+)/i);
+   return {
+    id:index+1,
+    source:hit.doc.archiveName||hit.doc.name,
+    document:hit.doc.name,
+    section:hit.chunk.section||"Bagian dokumen",
+    page:pageMatch?Number(pageMatch[1]):null,
+    text:String(hit.chunk.text||"").slice(0,1200)
+   };
+  });
+  const aiStatus=await window.AIBelajarLocalAI?.getStatus?.();
+  if(aiStatus?.available){
+   const result=await window.AIBelajarLocalAI.generate({
+    prompt:message,
+    context,
+    systemPrompt:buildLocalTutorSystemPrompt(),
+    maxTokens:900,
+    temperature:0.3
+   });
+   status=result.text.trim();
+   if(context.length){
+    status+="\\n\\nSumber materi:";
+    context.forEach(source=>{status+="\\n• "+source.document+" · "+source.section+(source.page?" · Halaman "+source.page:"");});
+   }else{
+    status+="\\n\\n**Pengetahuan tambahan:** Tidak ditemukan bagian dokumen yang cukup relevan untuk pertanyaan ini. Jawaban di atas tidak didukung oleh kutipan materi yang diunggah.";
+   }
+  }else{
+   status='Runtime AI lokal belum terpasang. Pesan tersimpan, tetapi belum ada jawaban AI yang dibuat.';
+   if(matches.length){status+='\\n\\nHASIL PENCARIAN MATERI LOKAL — ini hanya hasil pencarian, bukan jawaban AI:';context.forEach(source=>{status+='\\n\\n['+source.id+'] '+source.document+' · '+source.section+(source.page?' · Halaman '+source.page:'')+'\\n'+source.text;});}
+   else if(docs.length)status+='\\n\\nBelum ditemukan potongan materi yang cocok dengan kata kunci pertanyaan ini.';
+   else status+='\\n\\nBelum ada dokumen yang berhasil diproses di Materi Saya.';
+  }
+ }catch(error){
+  status='AI lokal belum dapat menjawab: '+(error?.message||error);
+  try{
+   const matches=await searchLocalMaterialChunks(message,4);
+   if(matches.length){status+='\\n\\nHasil pencarian lokal (bukan jawaban AI):';matches.forEach((hit,index)=>{status+='\\n\\n['+(index+1)+'] '+hit.doc.name+' · '+hit.chunk.section+'\\n'+hit.chunk.text.slice(0,700);});}
+  }catch{}
+ }
  chat.messages.push({role:'system',content:status,createdAt:Date.now()});
  chat.updatedAt=Date.now();persistChatConversations();renderChatHistory();renderActiveChat();
 }
@@ -236,6 +301,7 @@ document.querySelectorAll('[data-chat-prompt]').forEach(button=>button.addEventL
 chatInput?.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatForm.requestSubmit();}});
 chatForm?.addEventListener('submit',event=>{event.preventDefault();const message=chatInput.value.trim();if(!message)return;chatInput.value='';submitLocalChatMessage(message);});
 renderChatHistory();renderActiveChat();
+updateLocalAIStatus();
 
 
 // Personal ZIP archive storage. Archives remain on this device; extraction is a later stage.
